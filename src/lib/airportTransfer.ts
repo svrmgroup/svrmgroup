@@ -100,7 +100,7 @@ export interface TransferVehicle {
 
 export const TRANSFER_VEHICLES: TransferVehicle[] = [
   { slug: "mercedes-e-class", model: "Mercedes-Benz E-Class", description: "Executive sedan with a smooth, quiet ride.", maxPassengers: 4, maxLarge: 2, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
-  { slug: "bmw-5-series", model: "BMW 5 Series", description: "Executive sedan, sleek and comfortable.", maxPassengers: 3, maxLarge: 2, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
+  { slug: "bmw-5-series", model: "BMW 5 Series", description: "Executive sedan, sleek and comfortable.", maxPassengers: 4, maxLarge: 2, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
   { slug: "mercedes-s-class", model: "Mercedes-Benz S-Class", description: "Flagship executive sedan with first-class comfort.", maxPassengers: 4, maxLarge: 2, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
   { slug: "bmw-7-series", model: "BMW 7 Series", description: "Executive sedan with a spacious, refined cabin.", maxPassengers: 4, maxLarge: 2, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
   { slug: "bmw-x5", model: "BMW X5", description: "Executive SUV with generous space and comfort.", maxPassengers: 4, maxLarge: 4, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
