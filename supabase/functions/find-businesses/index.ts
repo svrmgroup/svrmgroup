@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
     if (!query || typeof query !== "string") return json({ error: "query required" }, 400);
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY")!;
-    const GMAPS_KEY = Deno.env.get("GOOGLE_MAPS_API_KEY")!;
+    const GMAPS_KEY = (Deno.env.get("GOOGLE_MAPS_API_KEY_1") ?? Deno.env.get("GOOGLE_MAPS_API_KEY"))!;
 
     const body: Record<string, unknown> = { textQuery: query, pageSize: 20 };
     if (location?.lat && location?.lng) {
