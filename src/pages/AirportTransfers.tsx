@@ -16,16 +16,11 @@ import { newReference, trackingFields } from "@/lib/enquiryTracking";
 import { vehicles as fleet } from "@/data/vehicles";
 import CabinPanel, { VehicleImage } from "@/components/svrm/airport/CabinPanel";
 import {
-  AIRPORT, SPECIAL_ITEMS, TRANSFER_VEHICLES, approvedFare, passengersOf, recommendVehicles, transferMessage,
+  AIRPORTS, airportName, SPECIAL_ITEMS, TRANSFER_VEHICLES, approvedFare, passengersOf, recommendVehicles, transferMessage,
   transferWhatsAppHref, updateTrip, useTrip, vehicleLabel,
 } from "@/lib/airportTransfer";
 import { formatEnquiryDate } from "@/lib/listingEnquiry";
-
-const PLACES = [
-  "V&A Waterfront", "Camps Bay", "Clifton", "Sea Point", "Green Point", "City Bowl / CBD", "Constantia", "Bantry Bay",
-  "Bo-Kaap", "Hout Bay", "Stellenbosch", "Franschhoek", "Cape Grace Hotel", "One&Only Cape Town", "The Silo Hotel",
-  "Ellerman House", "Mount Nelson Hotel",
-];
+import AddressField from "@/components/svrm/airport/AddressField";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const inputCls = "w-full bg-surface-raised/60 border border-border/60 px-4 py-3 text-sm text-foreground focus:border-primary outline-none [color-scheme:dark]";
@@ -205,10 +200,10 @@ const AirportTransfers = () => {
           <form onSubmit={findVehicle} className="card-luxury p-5 sm:p-6 md:p-10 space-y-8" noValidate>
             <div>
               <p className="eyebrow">Your journey</p>
-              <h2 className="font-serif text-3xl md:text-4xl mt-2">Private Cape Town Airport Transfers</h2>
+              <h2 className="font-serif text-3xl md:text-4xl mt-2">Private Airport Transfers</h2>
             </div>
             <div role="radiogroup" aria-label="Direction" className="grid sm:grid-cols-2 gap-3">
-              {([["arrival", "Arriving at Cape Town Airport", PlaneLanding], ["departure", "Going to Cape Town Airport", PlaneTakeoff]] as const).map(([d, label, Icon]) => (
+              {([["arrival", "Arriving at the airport", PlaneLanding], ["departure", "Going to the airport", PlaneTakeoff]] as const).map(([d, label, Icon]) => (
                 <button key={d} type="button" role="radio" aria-checked={trip.direction === d} onClick={() => updateTrip({ direction: d })}
                   className={cn("flex items-center gap-3 border px-4 py-4 text-left text-sm transition", trip.direction === d ? "border-gold bg-gold/10 text-foreground" : "border-border/60 text-muted-foreground hover:border-gold/60")}>
                   <Icon className="h-5 w-5 text-gold shrink-0" /> {label}
@@ -217,13 +212,16 @@ const AirportTransfers = () => {
             </div>
 
             <div className="grid md:grid-cols-2 gap-4">
-              <Field label={isArrival ? "From" : "To"}><div className={cn(inputCls, "text-muted-foreground")}>{AIRPORT} Airport (CPT)</div></Field>
-              <Field label={isArrival ? "Hotel or address you're going to" : "Hotel or address to collect you from"} hint="Any hotel, villa or street address">
-                <input type="text" list="svrm-places" value={trip.place} onChange={(e) => updateTrip({ place: e.target.value })} placeholder="e.g. The Silo Hotel" className={cn(inputCls, missing && !trip.place.trim() && "border-destructive")} />
+              <Field label={isArrival ? "Arriving at airport" : "Departing from airport"}>
+                <select aria-label="Airport" value={trip.airport} onChange={(e) => updateTrip({ airport: e.target.value })} className={inputCls}>
+                  {AIRPORTS.map((a) => <option key={a.code} value={a.code}>{a.name} ({a.code})</option>)}
+                </select>
               </Field>
-              <datalist id="svrm-places">{PLACES.map((p) => <option key={p} value={p} />)}</datalist>
+              <Field label={isArrival ? "Hotel or address you're going to" : "Hotel or address to collect you from"} hint="Any hotel, villa or street address">
+                <AddressField value={trip.place} onChange={(place) => updateTrip({ place })} placeholder="Start typing the full address or hotel" className={cn(inputCls, missing && !trip.place.trim() && "border-destructive")} />
+              </Field>
               <Field label="Date"><input type="date" min={today()} value={trip.date} onChange={(e) => updateTrip({ date: e.target.value })} className={cn(inputCls, missing && !trip.date && "border-destructive")} /></Field>
-              <Field label={timeLabel} hint="Cape Town local time"><input type="time" value={trip.time} onChange={(e) => updateTrip({ time: e.target.value })} className={cn(inputCls, missing && !trip.time && "border-destructive")} /></Field>
+              <Field label={timeLabel} hint="Local time"><input type="time" value={trip.time} onChange={(e) => updateTrip({ time: e.target.value })} className={cn(inputCls, missing && !trip.time && "border-destructive")} /></Field>
               <Field label="Flight number (optional)"><input type="text" value={trip.flight} maxLength={12} onChange={(e) => updateTrip({ flight: e.target.value.toUpperCase() })} placeholder="e.g. BA59" className={inputCls} /></Field>
             </div>
 
@@ -235,7 +233,7 @@ const AirportTransfers = () => {
               {trip.addReturn && (
                 <div className="grid md:grid-cols-3 gap-4 border-l-2 border-gold/40 pl-4">
                   <Field label="Return date"><input type="date" min={trip.date || today()} value={trip.returnDate} onChange={(e) => updateTrip({ returnDate: e.target.value })} className={cn(inputCls, missing && !trip.returnDate && "border-destructive")} /></Field>
-                  <Field label={`Return ${returnTimeLabel.toLowerCase()}`} hint="Cape Town local time"><input type="time" value={trip.returnTime} onChange={(e) => updateTrip({ returnTime: e.target.value })} className={cn(inputCls, missing && !trip.returnTime && "border-destructive")} /></Field>
+                  <Field label={`Return ${returnTimeLabel.toLowerCase()}`} hint="Local time"><input type="time" value={trip.returnTime} onChange={(e) => updateTrip({ returnTime: e.target.value })} className={cn(inputCls, missing && !trip.returnTime && "border-destructive")} /></Field>
                   <Field label="Return flight (optional)"><input type="text" maxLength={12} value={trip.returnFlight} onChange={(e) => updateTrip({ returnFlight: e.target.value.toUpperCase() })} className={inputCls} /></Field>
                 </div>
               )}
@@ -314,7 +312,7 @@ const AirportTransfers = () => {
             </div>
             <dl className="grid sm:grid-cols-2 gap-x-8 gap-y-4 text-sm" data-testid="trip-summary">
               {[
-                ["Journey", isArrival ? `${AIRPORT} → ${trip.place}` : `${trip.place} → ${AIRPORT}`, "journey"],
+                ["Journey", isArrival ? `${airportName(trip.airport)} → ${trip.place}` : `${trip.place} → ${airportName(trip.airport)}`, "journey"],
                 ["Date", trip.date ? `${formatEnquiryDate(trip.date)}, ${timeLabel.toLowerCase()} ${trip.time}` : "—", "journey"],
                 ["Flight", trip.flight || "Not added", "journey"],
                 ["Passengers", `${trip.adults} adults${trip.children ? `, ${trip.children} children` : ""}`, "journey"],

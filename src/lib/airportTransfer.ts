@@ -26,15 +26,43 @@ export interface TransferTrip {
   returnFlight: string;
   /** Vehicle slug, "svrm" for "Let SVRM choose for me", or "" when not chosen yet. */
   vehicle: string;
+  /** IATA code from AIRPORTS. */
+  airport: string;
 }
 
 export const emptyTrip = (): TransferTrip => ({
   direction: "arrival", place: "", date: "", time: "", flight: "",
   adults: 2, children: 0, large: 2, cabin: 0, items: {}, otherItem: "",
-  addReturn: false, returnDate: "", returnTime: "", returnFlight: "", vehicle: "",
+  addReturn: false, returnDate: "", returnTime: "", returnFlight: "", vehicle: "", airport: "CPT",
 });
 
-export const AIRPORT = "Cape Town International";
+/** South African airports guests can fly into or out of; codes match airline tickets. */
+export const AIRPORTS = [
+  { code: "CPT", name: "Cape Town International" },
+  { code: "JNB", name: "O.R. Tambo International (Johannesburg)" },
+  { code: "DUR", name: "King Shaka International (Durban)" },
+  { code: "HLA", name: "Lanseria International (Johannesburg)" },
+  { code: "GRJ", name: "George Airport" },
+  { code: "PLZ", name: "Chief Dawid Stuurman International (Gqeberha)" },
+  { code: "ELS", name: "East London (King Phalo) Airport" },
+  { code: "BFN", name: "Bram Fischer International (Bloemfontein)" },
+  { code: "MQP", name: "Kruger Mpumalanga International" },
+  { code: "HDS", name: "Hoedspruit (Eastgate) Airport" },
+  { code: "SZK", name: "Skukuza Airport" },
+  { code: "PZB", name: "Pietermaritzburg Airport" },
+  { code: "PTG", name: "Polokwane International" },
+  { code: "KIM", name: "Kimberley Airport" },
+  { code: "UTN", name: "Upington International" },
+  { code: "RCB", name: "Richards Bay Airport" },
+  { code: "MBD", name: "Mahikeng Airport" },
+  { code: "PBZ", name: "Plettenberg Bay Airport" },
+] as const;
+export const airportName = (code: string) => {
+  const a = AIRPORTS.find((x) => x.code === code) ?? AIRPORTS[0];
+  return `${a.name} (${a.code})`;
+};
+/** Default airport label, kept for existing callers. */
+export const AIRPORT = AIRPORTS[0].name;
 
 // ---------------- vehicles ----------------
 
@@ -145,6 +173,7 @@ export function transferMessage(t: TransferTrip): string {
   const on = t.date ? ` on ${formatEnquiryDate(t.date)}` : "";
   const place = t.place.trim() || "[hotel/address]";
   const flight = t.flight.trim();
+  const AIRPORT = airportName(t.airport || "CPT");
   const lines: string[] = [];
   if (t.direction === "arrival") {
     lines.push(`Hi SVRM Group, I'd like a quote for an airport arrival transfer${on}.`);

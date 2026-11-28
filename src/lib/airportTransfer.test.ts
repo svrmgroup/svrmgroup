@@ -28,13 +28,19 @@ describe("vehicle fit", () => {
 describe("enquiry message", () => {
   it("arrival reads naturally and includes only supplied details", () => {
     const m = transferMessage(trip({ adults: 6, large: 6, cabin: 2, vehicle: "mercedes-v-class" }));
-    expect(m).toBe("Hi SVRM Group, I'd like a quote for an airport arrival transfer on 12 December 2026. My flight lands at 14:30 at Cape Town International, and we're travelling to The Silo Hotel. We'd prefer the Mercedes-Benz V-Class. We have 6 passengers, 6 large suitcases and 2 cabin bags. Please confirm luggage fit, availability and the fare.");
+    expect(m).toBe("Hi SVRM Group, I'd like a quote for an airport arrival transfer on 12 December 2026. My flight lands at 14:30 at Cape Town International (CPT), and we're travelling to The Silo Hotel. We'd prefer the Mercedes-Benz V-Class. We have 6 passengers, 6 large suitcases and 2 cabin bags. Please confirm luggage fit, availability and the fare.");
   });
   it("departure with flight, items and return", () => {
     const m = transferMessage(trip({ direction: "departure", flight: "BA59", items: { "golf bag": 2 }, addReturn: true, returnDate: "2026-12-20", returnTime: "09:15", vehicle: "svrm" }));
-    expect(m).toContain("Please collect us at 14:30 from The Silo Hotel and take us to Cape Town International for flight BA59.");
+    expect(m).toContain("Please collect us at 14:30 from The Silo Hotel and take us to Cape Town International (CPT) for flight BA59.");
     expect(m).toContain("Please choose the best vehicle for us.");
     expect(m).toContain("We're also bringing 2 golf bags.");
     expect(m).toContain("return transfer from the airport to The Silo Hotel on 20 December 2026, landing at 09:15.");
   });
+});
+
+import { emptyTrip as _e, transferMessage as _m } from "./airportTransfer";
+import { it as _it, expect as _x } from "vitest";
+_it("names the chosen South African airport", () => {
+  _x(_m({ ..._e(), airport: "JNB", place: "Sandton" })).toContain("at O.R. Tambo International (Johannesburg) (JNB)");
 });

@@ -16,3 +16,6 @@ project_id = "fgwpievpzhybyiugsnhy"
 
   [functions.upload-partner-photo]
     verify_jwt = false
+
+[functions.places-suggest]
+verify_jwt = false

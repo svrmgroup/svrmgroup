@@ -16,7 +16,7 @@ async function gw(path: string, init: RequestInit & { mask?: string }) {
     ...init,
     headers: {
       Authorization: `Bearer ${Deno.env.get("LOVABLE_API_KEY")}`,
-      "X-Connection-Api-Key": Deno.env.get("GOOGLE_MAPS_API_KEY")!,
+      "X-Connection-Api-Key": (Deno.env.get("GOOGLE_MAPS_API_KEY_1") ?? Deno.env.get("GOOGLE_MAPS_API_KEY"))!,
       "Content-Type": "application/json",
       ...(init.mask ? { "X-Goog-FieldMask": init.mask } : {}),
     },
