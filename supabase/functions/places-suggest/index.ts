@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "method" }, 405);
   if (!req.headers.get("apikey") && !req.headers.get("authorization")) return json({ error: "unauthorized" }, 401);
   const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-  const MAPS = (Deno.env.get("GOOGLE_MAPS_API_KEY_1") ?? Deno.env.get("GOOGLE_MAPS_API_KEY"));
+  const MAPS = (Deno.env.get("GOOGLE_MAPS_API_KEY_2") ?? Deno.env.get("GOOGLE_MAPS_API_KEY_1") ?? Deno.env.get("GOOGLE_MAPS_API_KEY"));
   if (!LOVABLE_API_KEY || !MAPS) return json({ error: "Address suggestions are not configured" }, 500);
   try {
     const body = await req.json();
@@ -38,7 +38,8 @@ Deno.serve(async (req) => {
     const text = await res.text();
     if (!res.ok) {
       console.error(`Maps gateway [${res.status}]: ${text}`);
-      return json({ error: "Address suggestions unavailable", status: res.status }, res.status);
+      // Fail soft: the guest can still type the address by hand.
+      return json({ suggestions: [], unavailable: true });
     }
     const d = JSON.parse(text);
     if (body.action === "details") {
@@ -51,6 +52,6 @@ Deno.serve(async (req) => {
     });
   } catch (e) {
     console.error(e);
-    return json({ error: "Address suggestions unavailable" }, 500);
+    return json({ suggestions: [], unavailable: true });
   }
 });
