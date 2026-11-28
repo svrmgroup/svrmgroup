@@ -6,6 +6,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import CurrencySwitch from "./CurrencySwitch";
 import LanguageSwitch from "./LanguageSwitch";
 import { whatsappUrlFor } from "@/lib/whatsappMessages";
+import { transferWhatsAppHref, useTrip } from "@/lib/airportTransfer";
 import WhatsAppGlyph from "./WhatsAppGlyph";
 
 type SubLink = { to: string; label: string };
@@ -98,7 +99,8 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 
 const Nav = () => {
   const { pathname } = useLocation();
-  const waHref = whatsappUrlFor(pathname);
+  const trip = useTrip();
+  const waHref = pathname === "/airport-transfers" ? transferWhatsAppHref(trip) : whatsappUrlFor(pathname);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 

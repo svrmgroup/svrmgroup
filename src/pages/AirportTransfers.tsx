@@ -1,96 +1,98 @@
-import ServiceEnquirySection from "@/components/svrm/ServiceEnquirySection";
 import { reportConversion } from "@/lib/adsConsent";
 import { requiredPhone, optionalEmail, emailOrNull, PHONE_REQUIRED_MSG } from "@/lib/contactValidation";
-import { useMemo, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { Seo } from "@/components/Seo";
 import Nav from "@/components/svrm/Nav";
 import Footer from "@/components/svrm/Footer";
-import { WHATSAPP_BASE } from "@/lib/whatsappMessages";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { MessageCircle, Users, Luggage, MapPin, CalendarClock, Send, CalendarIcon, Clock } from "lucide-react";
+import { MessageCircle, Send, Minus, Plus, PlaneLanding, PlaneTakeoff, ArrowLeft, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { formatDate } from "@/lib/locale";
 import PhoneField from "@/components/svrm/PhoneField";
 import hero from "@/assets/airport-transfers-hero.jpg";
 import SmartImage from "@/components/svrm/SmartImage";
 import { newReference, trackingFields } from "@/lib/enquiryTracking";
+import { vehicles as fleet } from "@/data/vehicles";
+import CabinPanel, { VehicleImage } from "@/components/svrm/airport/CabinPanel";
+import {
+  AIRPORT, SPECIAL_ITEMS, TRANSFER_VEHICLES, approvedFare, passengersOf, recommendVehicles, transferMessage,
+  transferWhatsAppHref, updateTrip, useTrip, vehicleLabel,
+} from "@/lib/airportTransfer";
+import { formatEnquiryDate } from "@/lib/listingEnquiry";
 
-
-// Common Cape Town pickup / drop-off points for autofill.
 const PLACES = [
-  "Cape Town International Airport (CPT)",
-  "V&A Waterfront",
-  "Camps Bay",
-  "Clifton",
-  "Sea Point",
-  "Green Point",
-  "City Bowl / CBD",
-  "Constantia",
-  "Bantry Bay",
-  "Bo-Kaap",
-  "Hout Bay",
-  "Stellenbosch",
-  "Franschhoek",
-  "Table Mountain Cableway",
-  "Cape Grace Hotel",
-  "One&Only Cape Town",
-  "The Silo Hotel",
-  "Ellerman House",
-  "Mount Nelson Hotel",
-  "Cape Winelands",
+  "V&A Waterfront", "Camps Bay", "Clifton", "Sea Point", "Green Point", "City Bowl / CBD", "Constantia", "Bantry Bay",
+  "Bo-Kaap", "Hout Bay", "Stellenbosch", "Franschhoek", "Cape Grace Hotel", "One&Only Cape Town", "The Silo Hotel",
+  "Ellerman House", "Mount Nelson Hotel",
 ];
 
-const startOfToday = () => new Date(new Date().setHours(0, 0, 0, 0));
+const today = () => new Date().toISOString().slice(0, 10);
+const inputCls = "w-full bg-surface-raised/60 border border-border/60 px-4 py-3 text-sm text-foreground focus:border-primary outline-none [color-scheme:dark]";
+const imageOf = (slug: string) => fleet.find((v) => v.slug === slug)?.image;
 
-const parseWhen = (value: string): { date?: Date; time: string } => {
-  if (!value) return { time: "12:00" };
-  const [datePart, timePart] = value.split("T");
-  const date = new Date(datePart + "T00:00:00");
-  return { date: Number.isNaN(date.getTime()) ? undefined : date, time: timePart || "12:00" };
-};
+const Counter = ({ label, value, onChange, min = 0, max = 30 }: { label: string; value: number; onChange: (n: number) => void; min?: number; max?: number }) => (
+  <div className="flex items-center justify-between gap-3 border border-border/50 px-4 py-3">
+    <span className="text-sm">{label}</span>
+    <div className="flex items-center gap-3">
+      <button type="button" aria-label={`Fewer ${label.toLowerCase()}`} disabled={value <= min} onClick={() => onChange(Math.max(min, value - 1))} className="h-8 w-8 border border-border/60 flex items-center justify-center disabled:opacity-30 hover:border-gold"><Minus className="h-3.5 w-3.5" /></button>
+      <span className="w-6 text-center tabular-nums" aria-live="polite" aria-label={`${label}: ${value}`}>{value}</span>
+      <button type="button" aria-label={`More ${label.toLowerCase()}`} disabled={value >= max} onClick={() => onChange(Math.min(max, value + 1))} className="h-8 w-8 border border-border/60 flex items-center justify-center disabled:opacity-30 hover:border-gold"><Plus className="h-3.5 w-3.5" /></button>
+    </div>
+  </div>
+);
 
-const formatWhen = (date?: Date, time = "12:00") => {
-  if (!date) return "";
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}T${time}`;
-};
+const Field = ({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) => (
+  <label className="flex flex-col gap-1.5">
+    <span className="eyebrow">{label}</span>
+    {children}
+    {hint && <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground/70">{hint}</span>}
+  </label>
+);
+
 
 const AirportTransfers = () => {
   const location = useLocation();
-  const [pax, setPax] = useState("2");
-  const [bags, setBags] = useState("2");
-  const [when, setWhen] = useState("");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
+  const [params, setParams] = useSearchParams();
+  const step = (params.get("step") as "journey" | "vehicle" | "review") || "journey";
+  const goTo = (s: string) => {
+    setParams((p) => { const n = new URLSearchParams(p); if (s === "journey") n.delete("step"); else n.set("step", s); n.delete("cabin"); return n; });
+    document.getElementById("transfer")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  const cabinSlug = params.get("cabin");
+  const cabinVehicle = TRANSFER_VEHICLES.find((v) => v.slug === cabinSlug) ?? null;
+  const setCabin = (slug: string | null) => setParams((p) => { const n = new URLSearchParams(p); if (slug) n.set("cabin", slug); else n.delete("cabin"); return n; });
+
+  const trip = useTrip();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
-  const [dateOpen, setDateOpen] = useState(false);
+  const [missing, setMissing] = useState(false);
 
-  const { date: selectedDate, time: selectedTime } = parseWhen(when);
+  const message = useMemo(() => transferMessage(trip), [trip]);
+  const waHref = transferWhatsAppHref(trip);
+  const pax = passengersOf(trip);
+  const ranked = useMemo(() => recommendVehicles(trip), [trip]);
+  const isArrival = trip.direction === "arrival";
+  const timeLabel = isArrival ? "Scheduled landing time" : "Pickup time";
+  const returnTimeLabel = isArrival ? "Pickup time" : "Scheduled landing time";
 
-  const message = useMemo(() => {
-    const lines = [
-      "Hi SVRM Group, I'd like to book an airport transfer.",
-      "",
-      when ? `Date/time: ${when}` : null,
-      pax ? `Passengers: ${pax}` : null,
-      bags ? `Luggage: ${bags} bags` : null,
-      from ? `From: ${from}` : null,
-      to ? `To: ${to}` : null,
-    ].filter(Boolean);
-    return lines.join("\n");
-  }, [when, pax, bags, from, to]);
+  // A guest arriving straight on a later step without the basics goes back to the journey.
+  useEffect(() => {
+    if (step !== "journey" && (!trip.place.trim() || !trip.date || !trip.time)) goTo("journey");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  const waHref = `${WHATSAPP_BASE}?text=${encodeURIComponent(message)}`;
+  const journeyReady = trip.place.trim() && trip.date && trip.time && trip.adults >= 1 && (!trip.addReturn || (trip.returnDate && trip.returnTime));
+  const findVehicle = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!journeyReady) { setMissing(true); toast.error("Please add the address, date and time."); return; }
+    setMissing(false);
+    goTo("vehicle");
+  };
+  const choose = (slug: string) => { updateTrip({ vehicle: slug }); setCabin(null); goTo("review"); };
 
   const submitEnquiry = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -99,40 +101,30 @@ const AirportTransfers = () => {
       return;
     }
     setSubmitting(true);
-    const body = [
-      when ? `Date/time: ${when}` : null,
-      pax ? `Passengers: ${pax}` : null,
-      bags ? `Luggage: ${bags} bags` : null,
-      from ? `From: ${from}` : null,
-      to ? `To: ${to}` : null,
-    ].filter(Boolean).join("\n");
     const tracking = await trackingFields(location.pathname);
-    const paxNum = Number.parseInt(pax, 10);
     const { error } = await supabase.from("enquiries").insert({
       ...tracking,
       service: "airport_transfer",
       reference: newReference(),
-      booking_date: when.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? null,
-      party_size: paxNum >= 1 && paxNum <= 200 ? paxNum : null,
+      booking_date: trip.date || null,
+      party_size: pax >= 1 && pax <= 200 ? pax : null,
       name: name.trim(),
       email: emailOrNull(email),
       phone: phone.trim(),
-      subject: "Airport transfer enquiry",
-      message: body || "Airport transfer enquiry",
+      subject: `Airport ${isArrival ? "arrival" : "departure"} transfer${trip.addReturn ? " + return" : ""}`,
+      message,
       source_page: location.pathname,
     });
     setSubmitting(false);
-    if (error) {
-      toast.error("Couldn't send. Please try WhatsApp instead.");
-      return;
-    }
+    if (error) { toast.error("Couldn't send. Please try WhatsApp instead."); return; }
     setDone(true);
-    toast.success("Enquiry received. We'll respond within hours.");
+    toast.success("Enquiry received.");
     void reportConversion("enquiry");
   };
 
-  const inputCls =
-    "bg-surface-raised/60 border border-border/60 px-4 py-3 text-sm text-foreground focus:border-primary outline-none [color-scheme:dark]";
+  const itemCount = (k: string) => trip.items[k as keyof typeof trip.items] ?? 0;
+  const stepNames = [["journey", "Journey"], ["vehicle", "Vehicle"], ["review", "Review"]] as const;
+  const stepIndex = stepNames.findIndex(([k]) => k === step);
 
   return (
     <>
@@ -181,222 +173,182 @@ const AirportTransfers = () => {
         <div className="relative z-10 h-full max-w-6xl mx-auto px-6 lg:px-10 flex flex-col justify-end pb-10 md:pb-16">
           <p className="eyebrow text-gold">Travel</p>
           <h1 className="font-serif text-4xl md:text-6xl mt-3 text-foreground max-w-3xl">
-            Airport transfers
+            Private Cape Town Airport Transfers
           </h1>
           <p className="mt-4 max-w-2xl text-sm md:text-base text-muted-foreground">
-            Chauffeured, on time, on WhatsApp. Share the route — we handle the rest.
+            Which vehicle will comfortably fit you and your luggage? Tell us your flight and bags — we'll show you.
           </p>
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-6 lg:px-10 py-16 md:py-24 space-y-10">
+
+      <main id="transfer" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-12 md:py-20 scroll-mt-24">
+        <ol className="flex items-center gap-2 text-[10px] sm:text-xs uppercase tracking-[0.2em] mb-6" aria-label="Steps">
+          {stepNames.map(([k, label], i) => (
+            <li key={k} className={cn("flex items-center gap-2", i <= stepIndex ? "text-gold" : "text-muted-foreground")}>
+              <span className={cn("h-6 w-6 rounded-full border flex items-center justify-center", i <= stepIndex ? "border-gold" : "border-border")}>{i + 1}</span>
+              {label}{i < 2 && <span className="w-6 sm:w-10 h-px bg-border/60" />}
+            </li>
+          ))}
+        </ol>
+
         {done ? (
           <div className="card-luxury p-8 md:p-12 text-center">
             <p className="eyebrow">Thank you</p>
             <h2 className="font-serif text-3xl md:text-4xl mt-3">Your enquiry is with us.</h2>
-            <p className="mt-4 text-sm text-muted-foreground max-w-xl mx-auto">
-              Our concierge will confirm the vehicle, driver and quote personally, within hours.
-              For anything urgent, message us directly on WhatsApp.
-            </p>
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-6 inline-flex items-center gap-2 bg-[#25D366] text-black font-medium tracking-[0.18em] uppercase text-sm px-6 py-4"
-            >
-              <MessageCircle className="h-5 w-5" /> Message on WhatsApp
+            <p className="mt-4 text-sm text-muted-foreground max-w-xl mx-auto">Our Cape Town team will confirm your vehicle, availability and fare.</p>
+            <a href={waHref} data-wa-source="airport:done" target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-2 bg-[#25D366] text-black font-medium tracking-[0.18em] uppercase text-sm px-6 py-4">
+              <MessageCircle className="h-5 w-5" /> Enquire on WhatsApp
             </a>
           </div>
-        ) : (
-          <form onSubmit={submitEnquiry} className="card-luxury p-6 md:p-10">
-            <p className="eyebrow">Enquire</p>
-            <h2 className="font-serif text-3xl md:text-4xl mt-2">Tell us about your transfer</h2>
-            <p className="text-sm text-muted-foreground mt-3 max-w-2xl">
-              Fill in what you know — flight number, hotel, party size. Send it to
-              our concierge and we'll confirm the vehicle, driver and quote.
-            </p>
-
-            {/* Trip details */}
-            <div className="mt-8 grid md:grid-cols-2 gap-4">
-              <label className="flex flex-col gap-1.5">
-                <span className="eyebrow flex items-center gap-2"><CalendarClock className="h-3.5 w-3.5" /> Date & time</span>
-                <Popover open={dateOpen} onOpenChange={setDateOpen}>
-                  <PopoverTrigger asChild>
-                    <button
-                      type="button"
-                      className={cn(
-                        inputCls,
-                        "cursor-pointer flex items-center justify-between gap-3 text-left w-full",
-                        !when && "text-muted-foreground"
-                      )}
-                    >
-                      <span className="flex items-center gap-3 min-w-0">
-                        <CalendarIcon className="h-4 w-4 text-gold shrink-0" />
-                        <span className="truncate">
-                          {when
-                            ? `${formatDate(selectedDate ?? new Date(), { day: "numeric", month: "short", year: "numeric" })} at ${selectedTime}`
-                            : "Pick a date & time"}
-                        </span>
-                      </span>
-                      {when && (
-                        <span
-                          role="button"
-                          tabIndex={0}
-                          onClick={(e) => { e.stopPropagation(); setWhen(""); }}
-                          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.stopPropagation(); setWhen(""); }}}
-                          className="text-muted-foreground hover:text-gold text-xs uppercase tracking-wider"
-                        >
-                          Clear
-                        </span>
-                      )}
-                    </button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0 bg-surface-raised border-border/60" align="start">
-                    <div className="p-3 pointer-events-auto">
-                      <Calendar
-                        mode="single"
-                        selected={selectedDate}
-                        onSelect={(d) => {
-                          if (!d) return;
-                          setWhen(formatWhen(d, selectedTime));
-                        }}
-                        defaultMonth={selectedDate ?? startOfToday()}
-                        disabled={(d) => d < startOfToday()}
-                        initialFocus
-                        className="p-0"
-                      />
-                      <div className="mt-3 pt-3 border-t border-border/40 flex items-center gap-2 px-1">
-                        <Clock className="h-4 w-4 text-gold" />
-                        <span className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Time</span>
-                        <input
-                          type="time"
-                          value={selectedTime}
-                          onChange={(e) => setWhen(formatWhen(selectedDate, e.target.value))}
-                          className={cn(inputCls, "ml-auto w-[116px] py-2 px-2 text-center")}
-                        />
-                      </div>
-                    </div>
-                  </PopoverContent>
-                </Popover>
-              </label>
-              <label className="flex flex-col gap-1.5">
-                <span className="eyebrow flex items-center gap-2"><Users className="h-3.5 w-3.5" /> Passengers</span>
-                <input
-                  type="number"
-                  min={1}
-                  value={pax}
-                  onChange={(e) => setPax(e.target.value)}
-                  className={inputCls}
-                />
-              </label>
-              <label className="flex flex-col gap-1.5">
-                <span className="eyebrow flex items-center gap-2"><Luggage className="h-3.5 w-3.5" /> Luggage (bags)</span>
-                <input
-                  type="number"
-                  min={0}
-                  value={bags}
-                  onChange={(e) => setBags(e.target.value)}
-                  className={inputCls}
-                />
-              </label>
-              <div className="hidden md:block" />
-              <label className="flex flex-col gap-1.5">
-                <span className="eyebrow flex items-center gap-2"><MapPin className="h-3.5 w-3.5" /> From</span>
-                <input
-                  type="text"
-                  list="svrm-places"
-                  autoComplete="on"
-                  placeholder="Type any address, hotel or CTIA — or pick from list"
-                  value={from}
-                  onChange={(e) => setFrom(e.target.value)}
-                  className={inputCls}
-                />
-                <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground/70">Custom location? Just type it in.</span>
-              </label>
-              <label className="flex flex-col gap-1.5">
-                <span className="eyebrow flex items-center gap-2"><MapPin className="h-3.5 w-3.5" /> To</span>
-                <input
-                  type="text"
-                  list="svrm-places"
-                  autoComplete="on"
-                  placeholder="Type any address, hotel or CTIA — or pick from list"
-                  value={to}
-                  onChange={(e) => setTo(e.target.value)}
-                  className={inputCls}
-                />
-                <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground/70">Custom location? Just type it in.</span>
-              </label>
-              <datalist id="svrm-places">
-                <option value="Custom location — type your own" />
-                {PLACES.map((p) => <option key={p} value={p} />)}
-              </datalist>
+        ) : step === "journey" ? (
+          <form onSubmit={findVehicle} className="card-luxury p-5 sm:p-6 md:p-10 space-y-8" noValidate>
+            <div>
+              <p className="eyebrow">Your journey</p>
+              <h2 className="font-serif text-3xl md:text-4xl mt-2">Private Cape Town Airport Transfers</h2>
+            </div>
+            <div role="radiogroup" aria-label="Direction" className="grid sm:grid-cols-2 gap-3">
+              {([["arrival", "Arriving at Cape Town Airport", PlaneLanding], ["departure", "Going to Cape Town Airport", PlaneTakeoff]] as const).map(([d, label, Icon]) => (
+                <button key={d} type="button" role="radio" aria-checked={trip.direction === d} onClick={() => updateTrip({ direction: d })}
+                  className={cn("flex items-center gap-3 border px-4 py-4 text-left text-sm transition", trip.direction === d ? "border-gold bg-gold/10 text-foreground" : "border-border/60 text-muted-foreground hover:border-gold/60")}>
+                  <Icon className="h-5 w-5 text-gold shrink-0" /> {label}
+                </button>
+              ))}
             </div>
 
-            {/* Contact */}
-            <div className="mt-8 pt-8 border-t border-border/40">
-              <p className="eyebrow">Your details</p>
-              <div className="mt-4 grid md:grid-cols-3 gap-4">
-                <label className="flex flex-col gap-1.5">
-                  <span className="eyebrow">Name</span>
-                  <input
-                    type="text"
-                    required
-                    autoComplete="name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className={inputCls}
-                  />
-                </label>
-                <label className="flex flex-col gap-1.5">
-                  <span className="eyebrow">Email (optional)</span>
-                  <input
-                    type="email"
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className={inputCls}
-                  />
-                </label>
-                <label className="flex flex-col gap-1.5">
-                  <span className="eyebrow">Phone / WhatsApp (required)</span>
-                  <PhoneField
-                    value={phone}
-                    onChange={setPhone}
-                    className={inputCls}
-                    placeholder="Phone number"
-                  />
-                </label>
+            <div className="grid md:grid-cols-2 gap-4">
+              <Field label={isArrival ? "From" : "To"}><div className={cn(inputCls, "text-muted-foreground")}>{AIRPORT} Airport (CPT)</div></Field>
+              <Field label={isArrival ? "Hotel or address you're going to" : "Hotel or address to collect you from"} hint="Any hotel, villa or street address">
+                <input type="text" list="svrm-places" value={trip.place} onChange={(e) => updateTrip({ place: e.target.value })} placeholder="e.g. The Silo Hotel" className={cn(inputCls, missing && !trip.place.trim() && "border-destructive")} />
+              </Field>
+              <datalist id="svrm-places">{PLACES.map((p) => <option key={p} value={p} />)}</datalist>
+              <Field label="Date"><input type="date" min={today()} value={trip.date} onChange={(e) => updateTrip({ date: e.target.value })} className={cn(inputCls, missing && !trip.date && "border-destructive")} /></Field>
+              <Field label={timeLabel} hint="Cape Town local time"><input type="time" value={trip.time} onChange={(e) => updateTrip({ time: e.target.value })} className={cn(inputCls, missing && !trip.time && "border-destructive")} /></Field>
+              <Field label="Flight number (optional)"><input type="text" value={trip.flight} maxLength={12} onChange={(e) => updateTrip({ flight: e.target.value.toUpperCase() })} placeholder="e.g. BA59" className={inputCls} /></Field>
+            </div>
 
+            <div className="space-y-3">
+              <label className="flex items-center gap-3 text-sm cursor-pointer">
+                <input type="checkbox" checked={trip.addReturn} onChange={(e) => updateTrip({ addReturn: e.target.checked })} className="h-4 w-4 accent-[hsl(var(--primary))]" />
+                Add a return transfer
+              </label>
+              {trip.addReturn && (
+                <div className="grid md:grid-cols-3 gap-4 border-l-2 border-gold/40 pl-4">
+                  <Field label="Return date"><input type="date" min={trip.date || today()} value={trip.returnDate} onChange={(e) => updateTrip({ returnDate: e.target.value })} className={cn(inputCls, missing && !trip.returnDate && "border-destructive")} /></Field>
+                  <Field label={`Return ${returnTimeLabel.toLowerCase()}`} hint="Cape Town local time"><input type="time" value={trip.returnTime} onChange={(e) => updateTrip({ returnTime: e.target.value })} className={cn(inputCls, missing && !trip.returnTime && "border-destructive")} /></Field>
+                  <Field label="Return flight (optional)"><input type="text" maxLength={12} value={trip.returnFlight} onChange={(e) => updateTrip({ returnFlight: e.target.value.toUpperCase() })} className={inputCls} /></Field>
+                </div>
+              )}
+            </div>
+
+            <div>
+              <p className="eyebrow mb-3">Who's travelling and what you're bringing</p>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <Counter label="Adults" value={trip.adults} min={1} onChange={(n) => updateTrip({ adults: n })} />
+                <Counter label="Children" value={trip.children} onChange={(n) => updateTrip({ children: n })} />
+                <Counter label="Large suitcases" value={trip.large} onChange={(n) => updateTrip({ large: n })} />
+                <Counter label="Cabin bags" value={trip.cabin} onChange={(n) => updateTrip({ cabin: n })} />
               </div>
             </div>
 
-            <div className="mt-8 flex flex-col sm:flex-row gap-3">
-              <a
-                href={waHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-3 flex-1 bg-[#25D366] text-black font-medium tracking-[0.18em] uppercase text-sm px-6 py-5 hover:brightness-95 transition"
-              >
-                <MessageCircle className="h-5 w-5" />
-                Send on WhatsApp
+            <div>
+              <p className="eyebrow mb-3">Anything else to fit?</p>
+              <div className="grid sm:grid-cols-2 gap-3">
+                {SPECIAL_ITEMS.map((k) => (
+                  <Counter key={k} label={k === "other bulky item" ? "Other bulky item" : k[0].toUpperCase() + k.slice(1) + "s"} value={itemCount(k)} max={10} onChange={(n) => updateTrip({ items: { ...trip.items, [k]: n } })} />
+                ))}
+              </div>
+              {itemCount("other bulky item") > 0 && (
+                <input type="text" maxLength={80} value={trip.otherItem} onChange={(e) => updateTrip({ otherItem: e.target.value })} placeholder="What is it? e.g. surfboard, wheelchair" className={cn(inputCls, "mt-3")} />
+              )}
+            </div>
+
+            <button type="submit" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground uppercase tracking-[0.24em] text-xs px-10 py-5 hover:brightness-110 transition">
+              Find my vehicle
+            </button>
+          </form>
+        ) : step === "vehicle" ? (
+          <section className="space-y-6" aria-label="Choose a vehicle">
+            <button type="button" onClick={() => goTo("journey")} className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted-foreground hover:text-gold"><ArrowLeft className="h-4 w-4" /> Edit journey</button>
+            <div>
+              <p className="eyebrow">Choose your vehicle</p>
+              <h2 className="font-serif text-3xl md:text-4xl mt-2">For {pax} {pax === 1 ? "passenger" : "passengers"}, {trip.large} large {trip.large === 1 ? "suitcase" : "suitcases"} and {trip.cabin} cabin {trip.cabin === 1 ? "bag" : "bags"}</h2>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {ranked.map(({ vehicle: v, fit }) => {
+                const fare = approvedFare(v, trip.place);
+                const chosen = trip.vehicle === v.slug;
+                return (
+                  <article key={v.slug} data-testid={`vehicle-${v.slug}`} className={cn("card-luxury flex flex-col", chosen && "ring-2 ring-gold", fit === "too-small" && "opacity-50")}>
+                    <div className="aspect-[3/2] bg-surface-deep overflow-hidden">
+                      <VehicleImage slug={v.slug} fallback={imageOf(v.slug)} alt={v.model} />
+                    </div>
+                    <div className="p-5 flex flex-col gap-3 flex-1">
+                      <h3 className="font-serif text-xl">{v.model}</h3>
+                      <p className="text-xs text-muted-foreground">{v.maxPassengers ? `Up to ${v.maxPassengers} passengers` : "Ask SVRM to confirm seats"}</p>
+                      <p className={cn("text-xs", fit === "fits" ? "text-gold" : fit === "too-small" ? "text-destructive" : "text-muted-foreground")}>
+                        {fit === "fits" ? "Fits your group and luggage" : fit === "too-small" ? `Seats fewer than ${pax} passengers` : "Ask SVRM to confirm luggage space"}
+                      </p>
+                      {fare != null && <p className="text-sm">From R{fare.toLocaleString("en-ZA")}</p>}
+                      <div className="mt-auto grid gap-2 pt-2">
+                        <button type="button" onClick={() => setCabin(v.slug)} className="border border-border/60 hover:border-gold uppercase tracking-[0.18em] text-[11px] px-4 py-3">See seats &amp; luggage</button>
+                        <button type="button" disabled={fit === "too-small"} onClick={() => choose(v.slug)} className="bg-primary text-primary-foreground uppercase tracking-[0.18em] text-[11px] px-4 py-3 disabled:opacity-40">
+                          {chosen ? <span className="inline-flex items-center gap-1"><Check className="h-3.5 w-3.5" /> Chosen</span> : "Choose this vehicle"}
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+            <button type="button" onClick={() => choose("svrm")} className={cn("w-full border px-6 py-5 uppercase tracking-[0.22em] text-xs", trip.vehicle === "svrm" ? "border-gold text-gold" : "border-border/60 hover:border-gold")}>
+              Let SVRM choose for me
+            </button>
+            <CabinPanel vehicle={cabinVehicle} open={!!cabinVehicle} onOpenChange={(o) => !o && setCabin(null)} onChoose={() => cabinVehicle && choose(cabinVehicle.slug)} />
+          </section>
+        ) : (
+          <form onSubmit={submitEnquiry} className="card-luxury p-5 sm:p-6 md:p-10 space-y-8">
+            <div>
+              <p className="eyebrow">Your trip</p>
+              <h2 className="font-serif text-3xl md:text-4xl mt-2">Review and enquire</h2>
+            </div>
+            <dl className="grid sm:grid-cols-2 gap-x-8 gap-y-4 text-sm" data-testid="trip-summary">
+              {[
+                ["Journey", isArrival ? `${AIRPORT} → ${trip.place}` : `${trip.place} → ${AIRPORT}`, "journey"],
+                ["Date", trip.date ? `${formatEnquiryDate(trip.date)}, ${timeLabel.toLowerCase()} ${trip.time}` : "—", "journey"],
+                ["Flight", trip.flight || "Not added", "journey"],
+                ["Passengers", `${trip.adults} adults${trip.children ? `, ${trip.children} children` : ""}`, "journey"],
+                ["Luggage", `${trip.large} large suitcases, ${trip.cabin} cabin bags`, "journey"],
+                ["Vehicle", vehicleLabel(trip.vehicle) ?? "SVRM will choose", "vehicle"],
+                ...(trip.addReturn ? [["Return", `${formatEnquiryDate(trip.returnDate)}, ${returnTimeLabel.toLowerCase()} ${trip.returnTime}${trip.returnFlight ? ` · ${trip.returnFlight}` : ""}`, "journey"]] : []),
+              ].map(([k, v, s]) => (
+                <div key={k} className="flex items-start justify-between gap-4 border-b border-border/30 pb-3">
+                  <div><dt className="eyebrow">{k}</dt><dd className="mt-1">{v}</dd></div>
+                  <button type="button" onClick={() => goTo(s)} className="text-[10px] uppercase tracking-[0.2em] text-gold hover:underline shrink-0">Edit</button>
+                </div>
+              ))}
+            </dl>
+            <div>
+              <p className="eyebrow mb-2">Message preview</p>
+              <p className="text-sm text-muted-foreground border border-border/40 p-4 whitespace-pre-line" data-testid="message-preview">{message}</p>
+            </div>
+            <div className="grid md:grid-cols-3 gap-4">
+              <Field label="Name (for website enquiry)"><input type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={inputCls} /></Field>
+              <Field label="Email (optional)"><input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} /></Field>
+              <Field label="Phone / WhatsApp (required)"><PhoneField value={phone} onChange={setPhone} className={inputCls} placeholder="Phone number" /></Field>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <a href={waHref} data-wa-source="airport:review" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-3 flex-1 bg-[#25D366] text-black font-medium tracking-[0.18em] uppercase text-sm px-6 py-5 hover:brightness-95 transition">
+                <MessageCircle className="h-5 w-5" /> Enquire on WhatsApp
               </a>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="inline-flex items-center justify-center gap-2 flex-1 bg-primary text-primary-foreground uppercase tracking-[0.24em] text-xs px-6 py-5 hover:brightness-110 transition disabled:opacity-60"
-              >
-                <Send className="h-4 w-4" />
-                {submitting ? "Sending…" : "Enquire"}
+              <button type="submit" disabled={submitting} className="inline-flex items-center justify-center gap-2 flex-1 bg-primary text-primary-foreground uppercase tracking-[0.24em] text-xs px-6 py-5 hover:brightness-110 transition disabled:opacity-60">
+                <Send className="h-4 w-4" /> {submitting ? "Sending…" : "Send website enquiry"}
               </button>
             </div>
-            <p className="mt-4 text-xs text-muted-foreground">
-              Pressing Enquire sends your request straight to our admin console — we reply within hours.
-            </p>
+            <p className="text-xs text-muted-foreground">Our Cape Town team will confirm your vehicle, availability and fare.</p>
           </form>
         )}
       </main>
-
-      <ServiceEnquirySection id="airport-transfer" name="Cape Town airport transfer" kind="airport" intro="Arrival or departure — tell us the date, time and where you're going." />
       <Footer />
     </>
   );

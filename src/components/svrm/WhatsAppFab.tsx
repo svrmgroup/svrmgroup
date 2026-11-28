@@ -4,13 +4,18 @@ import { whatsappUrlFor } from "@/lib/whatsappMessages";
 import WhatsAppGlyph from "./WhatsAppGlyph";
 import { useCurrentListing } from "@/lib/currentListing";
 import { enquiryWhatsAppUrl } from "@/lib/listingEnquiry";
+import { transferWhatsAppHref, useTrip } from "@/lib/airportTransfer";
 
 const WhatsAppFab = () => {
   const { pathname } = useLocation();
   const [showLabel, setShowLabel] = useState(true);
   const listing = useCurrentListing();
   const onListing = listing && listing.path === pathname;
-  const href = onListing
+  const trip = useTrip();
+  const onAirport = pathname === "/airport-transfers";
+  const href = onAirport
+    ? transferWhatsAppHref(trip)
+    : onListing
     ? enquiryWhatsAppUrl(`Hi SVRM Group, I'd like to check availability for the ${listing.name}${listing.kind === "chauffeur" ? " with chauffeur" : listing.kind === "self-drive" ? " as a self-drive rental" : ""}. Could you help?\n\n${listing.url}`)
     : whatsappUrlFor(pathname);
 
@@ -37,7 +42,7 @@ const WhatsAppFab = () => {
       </span>
       <a
         href={href}
-        data-wa-source={onListing ? `fab:${listing.id}` : undefined}
+        data-wa-source={onAirport ? "fab:airport" : onListing ? `fab:${listing.id}` : undefined}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with SVRM on WhatsApp"

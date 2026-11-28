@@ -1,0 +1,193 @@
+// Airport transfer journey: shared trip state, vehicle fit rules and the enquiry text.
+// One store feeds the page form, the review screen, the website enquiry and the floating WhatsApp button.
+import { useSyncExternalStore } from "react";
+import { formatEnquiryDate } from "@/lib/listingEnquiry";
+import { WHATSAPP_BASE } from "@/lib/whatsappMessages";
+
+export type Direction = "arrival" | "departure";
+export type SpecialItem = "child seat" | "pram" | "golf bag" | "other bulky item";
+export const SPECIAL_ITEMS: SpecialItem[] = ["child seat", "pram", "golf bag", "other bulky item"];
+
+export interface TransferTrip {
+  direction: Direction;
+  place: string;
+  date: string; // yyyy-mm-dd
+  time: string; // HH:MM Cape Town time
+  flight: string;
+  adults: number;
+  children: number;
+  large: number;
+  cabin: number;
+  items: Partial<Record<SpecialItem, number>>;
+  otherItem: string;
+  addReturn: boolean;
+  returnDate: string;
+  returnTime: string;
+  returnFlight: string;
+  /** Vehicle slug, "svrm" for "Let SVRM choose for me", or "" when not chosen yet. */
+  vehicle: string;
+}
+
+export const emptyTrip = (): TransferTrip => ({
+  direction: "arrival", place: "", date: "", time: "", flight: "",
+  adults: 2, children: 0, large: 2, cabin: 0, items: {}, otherItem: "",
+  addReturn: false, returnDate: "", returnTime: "", returnFlight: "", vehicle: "",
+});
+
+export const AIRPORT = "Cape Town International";
+
+// ---------------- vehicles ----------------
+
+/** A passenger + luggage load SVRM has physically loaded into this exact vehicle. */
+export interface VerifiedLoad { passengers: number; large: number; cabin: number }
+
+export interface SeatRow {
+  label: string;
+  /** Seats from the left of the vehicle; "chauffeur" marks the right-hand driver seat. */
+  seats: ("passenger" | "chauffeur")[];
+  facing: "forward" | "rearward";
+  /** Admin photo slot for this row. */
+  slot: string;
+}
+
+export interface TransferVehicle {
+  slug: string; // matches src/data/vehicles.ts
+  model: string;
+  /** Passenger seats, chauffeur excluded; null when SVRM still has to confirm. */
+  maxPassengers: number | null;
+  verifiedLoads: VerifiedLoad[];
+  /** Approved airport fare per route in ZAR; empty until SVRM approves one. */
+  fares: Record<string, number>;
+  /** Seat plan of this exact configuration; omitted when not confirmed. */
+  seatPlan?: SeatRow[];
+  hasSlidingDoor: boolean;
+}
+
+export const TRANSFER_VEHICLES: TransferVehicle[] = [
+  { slug: "bmw-5-series", model: "BMW 5 Series", maxPassengers: 4, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
+  { slug: "bmw-x5", model: "BMW X5", maxPassengers: 4, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
+  {
+    slug: "mercedes-v-class", model: "Mercedes-Benz V-Class", maxPassengers: 7, verifiedLoads: [], fares: {}, hasSlidingDoor: true,
+    seatPlan: [
+      { label: "Front row", seats: ["passenger", "chauffeur"], facing: "forward", slot: "row-1" },
+      { label: "Middle row", seats: ["passenger", "passenger", "passenger"], facing: "forward", slot: "row-2" },
+      { label: "Rear row", seats: ["passenger", "passenger", "passenger"], facing: "forward", slot: "row-3" },
+    ],
+  },
+  { slug: "maybach-v-class", model: "Mercedes-Maybach V-Class (converted lounge)", maxPassengers: null, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
+  { slug: "hyundai-staria", model: "Hyundai Staria", maxPassengers: 9, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
+  { slug: "sprinter-16", model: "Mercedes-Benz Sprinter (16-seater)", maxPassengers: 16, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
+];
+
+export const PHOTO_SLOTS = [
+  { key: "exterior", label: "Exterior" },
+  { key: "sliding-door", label: "Open sliding door" },
+  { key: "row-1", label: "Front row" },
+  { key: "row-2", label: "Middle row" },
+  { key: "row-3", label: "Rear row" },
+  { key: "boot-empty", label: "Boot — empty" },
+  { key: "boot-loaded", label: "Boot — loaded (caption = exactly what is pictured)" },
+] as const;
+
+/** Admin gallery key for one photo slot of one vehicle. */
+export const photoSlotKey = (vehicleSlug: string, slot: string) => `airport-${vehicleSlug}-${slot}`;
+
+export const passengersOf = (t: Pick<TransferTrip, "adults" | "children">) => t.adults + t.children;
+
+export type Fit = "fits" | "ask" | "too-small";
+
+/** "fits" only when a physically verified load covers every passenger and bag. */
+export function vehicleFit(v: TransferVehicle, t: TransferTrip): Fit {
+  const pax = passengersOf(t);
+  if (v.maxPassengers != null && pax > v.maxPassengers) return "too-small";
+  const covered = v.verifiedLoads.some((l) => pax <= l.passengers && t.large <= l.large && t.cabin <= l.cabin);
+  return covered ? "fits" : "ask";
+}
+
+/** Vehicles that can seat the group, verified fits first, then smallest first. */
+export function recommendVehicles(t: TransferTrip, list = TRANSFER_VEHICLES) {
+  const rank = { fits: 0, ask: 1, "too-small": 2 } as const;
+  return list
+    .map((v) => ({ vehicle: v, fit: vehicleFit(v, t) }))
+    .sort((a, b) => rank[a.fit] - rank[b.fit] || (a.vehicle.maxPassengers ?? 99) - (b.vehicle.maxPassengers ?? 99));
+}
+
+/** A fare only when SVRM approved one for this route and vehicle. */
+export const approvedFare = (v: TransferVehicle, route: string): number | null => v.fares[route] ?? null;
+
+// ---------------- message ----------------
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+function passengerText(t: TransferTrip) {
+  const pax = passengersOf(t);
+  const base = plural(pax, "passenger");
+  if (!t.children) return base;
+  return `${base} (${plural(t.adults, "adult")} and ${plural(t.children, "child", "children")})`;
+}
+
+function itemsText(t: TransferTrip): string | null {
+  const parts = SPECIAL_ITEMS.filter((k) => (t.items[k] ?? 0) > 0).map((k) => {
+    const n = t.items[k]!;
+    if (k === "other bulky item" && t.otherItem.trim()) return `${n} × ${t.otherItem.trim()}`;
+    return plural(n, k);
+  });
+  return parts.length ? parts.join(", ") : null;
+}
+
+export function vehicleLabel(slug: string): string | null {
+  if (!slug || slug === "svrm") return null;
+  return TRANSFER_VEHICLES.find((v) => v.slug === slug)?.model ?? null;
+}
+
+/** The WhatsApp draft and website enquiry text — both read the same trip. */
+export function transferMessage(t: TransferTrip): string {
+  const on = t.date ? ` on ${formatEnquiryDate(t.date)}` : "";
+  const place = t.place.trim() || "[hotel/address]";
+  const flight = t.flight.trim();
+  const lines: string[] = [];
+  if (t.direction === "arrival") {
+    lines.push(`Hi SVRM Group, I'd like a quote for an airport arrival transfer${on}.`);
+    lines.push(`My flight${flight ? ` ${flight}` : ""}${t.time ? ` lands at ${t.time}` : " lands"} at ${AIRPORT}, and we're travelling to ${place}.`);
+  } else {
+    lines.push(`Hi SVRM Group, I'd like a quote for an airport departure transfer${on}.`);
+    lines.push(`Please collect us${t.time ? ` at ${t.time}` : ""} from ${place} and take us to ${AIRPORT}${flight ? ` for flight ${flight}` : ""}.`);
+  }
+  const vehicle = vehicleLabel(t.vehicle);
+  lines.push(vehicle ? `We'd prefer the ${vehicle}.` : "Please choose the best vehicle for us.");
+  const load = [passengerText(t), t.large ? plural(t.large, "large suitcase") : null, t.cabin ? plural(t.cabin, "cabin bag") : null].filter(Boolean) as string[];
+  lines.push(`We have ${load.length > 1 ? `${load.slice(0, -1).join(", ")} and ${load.at(-1)}` : `${load[0]} and no luggage`}.`);
+  const items = itemsText(t);
+  if (items) lines.push(`We're also bringing ${items}.`);
+  if (t.addReturn) {
+    const rOn = t.returnDate ? ` on ${formatEnquiryDate(t.returnDate)}` : "";
+    const rFlight = t.returnFlight.trim();
+    lines.push(
+      t.direction === "arrival"
+        ? `Please also quote a return transfer from ${place} to the airport${rOn}${t.returnTime ? `, with pickup at ${t.returnTime}` : ""}${rFlight ? ` for flight ${rFlight}` : ""}.`
+        : `Please also quote a return transfer from the airport to ${place}${rOn}${rFlight ? ` on flight ${rFlight}` : ""}${t.returnTime ? `, landing at ${t.returnTime}` : ""}.`,
+    );
+  }
+  lines.push("Please confirm luggage fit, availability and the fare.");
+  return lines.join(" ");
+}
+
+/** Whole-trip WhatsApp link; the page's button and the floating button both use it. */
+export const transferWhatsAppHref = (t: TransferTrip) => `${WHATSAPP_BASE}?text=${encodeURIComponent(transferMessage(t))}`;
+
+// ---------------- shared store ----------------
+
+let state: TransferTrip = emptyTrip();
+let touched = false;
+const subs = new Set<() => void>();
+
+export function updateTrip(patch: Partial<TransferTrip>) {
+  state = { ...state, ...patch };
+  touched = true;
+  subs.forEach((f) => f());
+}
+export const getTrip = () => state;
+export const tripTouched = () => touched;
+export function useTrip(): TransferTrip {
+  return useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => state, () => state);
+}

@@ -13,6 +13,7 @@ import { stayListing, vehicleListing, stayPath, vehiclePath } from "@/data/listi
 import { LISTING_PHOTO_BUCKET, useListingPhotoRows, type ListingKind } from "@/hooks/useListingPhotos";
 import { allTourPackages, tourPackagePhotoKey } from "@/data/tourPackages";
 import { tourPackagePhotos } from "@/data/tourPhotos";
+import { PHOTO_SLOTS, TRANSFER_VEHICLES, photoSlotKey } from "@/lib/airportTransfer";
 
 type Option = { kind: ListingKind; slug: string; name: string; path: string; existing: number };
 
@@ -28,6 +29,9 @@ const options: Option[] = [
   ...tours.filter((t) => t.slug !== "builder").map((t) => ({ kind: "tour" as const, slug: t.slug, name: t.label, path: `/tours/${t.slug}`, existing: t.packages.reduce((sum, p) => sum + tourPackagePhotos(t, p).length, 0) })),
   ...allTourPackages().map(({ tour, pkg, path }) => ({ kind: "tour" as const, slug: tourPackagePhotoKey(tour, pkg), name: `${tour.label} — ${pkg.title}`, path, existing: tourPackagePhotos(tour, pkg).length })),
   ...SERVICES,
+  ...TRANSFER_VEHICLES.flatMap((v) => PHOTO_SLOTS
+    .filter((s) => (s.key !== "sliding-door" || v.hasSlidingDoor) && (!s.key.startsWith("row-") || v.seatPlan?.some((r) => r.slot === s.key)))
+    .map((s) => ({ kind: "service" as const, slug: photoSlotKey(v.slug, s.key), name: `Airport · ${v.model} — ${s.label}`, path: "/airport-transfers", existing: 0 }))),
 ];
 
 /** Downscale to at most 2400px wide WebP so phones load photos quickly; originals are not needed on the site. */

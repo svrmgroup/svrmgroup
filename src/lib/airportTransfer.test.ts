@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { TRANSFER_VEHICLES, emptyTrip, recommendVehicles, transferMessage, vehicleFit, approvedFare, type TransferTrip } from "./airportTransfer";
+
+const trip = (p: Partial<TransferTrip>): TransferTrip => ({ ...emptyTrip(), place: "The Silo Hotel", date: "2026-12-12", time: "14:30", ...p });
+const v = (slug: string) => TRANSFER_VEHICLES.find((x) => x.slug === slug)!;
+
+describe("vehicle fit", () => {
+  it("seven seats alone do not confirm seven large suitcases fit", () => {
+    expect(vehicleFit(v("mercedes-v-class"), trip({ adults: 7, large: 7 }))).toBe("ask");
+  });
+  it("a verified load confirms the fit", () => {
+    const vc = { ...v("mercedes-v-class"), verifiedLoads: [{ passengers: 6, large: 6, cabin: 2 }] };
+    expect(vehicleFit(vc, trip({ adults: 6, large: 6, cabin: 2 }))).toBe("fits");
+    expect(vehicleFit(vc, trip({ adults: 6, large: 7 }))).toBe("ask");
+  });
+  it("children count as passengers", () => {
+    expect(vehicleFit(v("bmw-5-series"), trip({ adults: 3, children: 2 }))).toBe("too-small");
+  });
+  it("too-small vehicles sort last", () => {
+    const r = recommendVehicles(trip({ adults: 6, large: 6 }));
+    expect(r.at(-1)!.fit).toBe("too-small");
+  });
+  it("no fare without an approved airport rate", () => {
+    expect(approvedFare(v("mercedes-v-class"), "The Silo Hotel")).toBeNull();
+  });
+});
+
+describe("enquiry message", () => {
+  it("arrival reads naturally and includes only supplied details", () => {
+    const m = transferMessage(trip({ adults: 6, large: 6, cabin: 2, vehicle: "mercedes-v-class" }));
+    expect(m).toBe("Hi SVRM Group, I'd like a quote for an airport arrival transfer on 12 December 2026. My flight lands at 14:30 at Cape Town International, and we're travelling to The Silo Hotel. We'd prefer the Mercedes-Benz V-Class. We have 6 passengers, 6 large suitcases and 2 cabin bags. Please confirm luggage fit, availability and the fare.");
+  });
+  it("departure with flight, items and return", () => {
+    const m = transferMessage(trip({ direction: "departure", flight: "BA59", items: { "golf bag": 2 }, addReturn: true, returnDate: "2026-12-20", returnTime: "09:15", vehicle: "svrm" }));
+    expect(m).toContain("Please collect us at 14:30 from The Silo Hotel and take us to Cape Town International for flight BA59.");
+    expect(m).toContain("Please choose the best vehicle for us.");
+    expect(m).toContain("We're also bringing 2 golf bags.");
+    expect(m).toContain("return transfer from the airport to The Silo Hotel on 20 December 2026, landing at 09:15.");
+  });
+});
