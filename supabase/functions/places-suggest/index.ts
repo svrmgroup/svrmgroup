@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "method" }, 405);
   if (!req.headers.get("apikey") && !req.headers.get("authorization")) return json({ error: "unauthorized" }, 401);
   const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-  const MAPS = (Deno.env.get("GOOGLE_MAPS_API_KEY_2") ?? Deno.env.get("GOOGLE_MAPS_API_KEY_1") ?? Deno.env.get("GOOGLE_MAPS_API_KEY"));
+  const MAPS = Deno.env.get("GOOGLE_MAPS_API_KEY") ?? Deno.env.get("GOOGLE_MAPS_API_KEY_1");
   if (!LOVABLE_API_KEY || !MAPS) return json({ error: "Address suggestions are not configured" }, 500);
   try {
     const body = await req.json();
