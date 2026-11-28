@@ -5,8 +5,8 @@ const trip = (p: Partial<TransferTrip>): TransferTrip => ({ ...emptyTrip(), plac
 const v = (slug: string) => TRANSFER_VEHICLES.find((x) => x.slug === slug)!;
 
 describe("vehicle fit", () => {
-  it("seven seats alone do not confirm seven large suitcases fit", () => {
-    expect(vehicleFit(v("mercedes-v-class"), trip({ adults: 7, large: 7 }))).toBe("ask");
+  it("six seats alone do not confirm seven large suitcases fit", () => {
+    expect(vehicleFit(v("mercedes-v-class"), trip({ adults: 6, large: 7 }))).toBe("ask");
   });
   it("a verified load confirms the fit", () => {
     const vc = { ...v("mercedes-v-class"), verifiedLoads: [{ passengers: 6, large: 6, cabin: 2 }] };
@@ -19,6 +19,16 @@ describe("vehicle fit", () => {
   it("too-small vehicles sort last", () => {
     const r = recommendVehicles(trip({ adults: 6, large: 6 }));
     expect(r.at(-1)!.fit).toBe("too-small");
+  });
+  it("sprinter only recommended from 10 passengers", () => {
+    expect(recommendVehicles(trip({ adults: 9 })).some((x) => x.vehicle.slug === "sprinter-16")).toBe(false);
+    expect(recommendVehicles(trip({ adults: 10 })).some((x) => x.vehicle.slug === "sprinter-16")).toBe(true);
+  });
+  it("Maybach is never recommended", () => {
+    expect(recommendVehicles(trip({ adults: 2 })).some((x) => x.vehicle.slug === "maybach-v-class")).toBe(false);
+  });
+  it("V-Class seats up to 6", () => {
+    expect(vehicleFit(v("mercedes-v-class"), trip({ adults: 7 }))).toBe("too-small");
   });
   it("no fare without an approved airport rate", () => {
     expect(approvedFare(v("mercedes-v-class"), "The Silo Hotel")).toBeNull();

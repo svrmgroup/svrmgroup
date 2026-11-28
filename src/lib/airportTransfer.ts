@@ -1,3 +1,4 @@
+import { vehicles as fleet } from "@/data/vehicles";
 // Airport transfer journey: shared trip state, vehicle fit rules and the enquiry text.
 // One store feeds the page form, the review screen, the website enquiry and the floating WhatsApp button.
 import { useSyncExternalStore } from "react";
@@ -89,22 +90,28 @@ export interface TransferVehicle {
   /** Seat plan of this exact configuration; omitted when not confirmed. */
   seatPlan?: SeatRow[];
   hasSlidingDoor: boolean;
+  /** Short guest-facing description shown on the vehicle card. */
+  description: string;
+  /** Premium vehicles stay available via "any vehicle" but are not recommended. */
+  premium?: boolean;
+  /** Only recommended from this many passengers (large vans). */
+  minRecommendedPassengers?: number;
 }
 
 export const TRANSFER_VEHICLES: TransferVehicle[] = [
-  { slug: "bmw-5-series", model: "BMW 5 Series", maxPassengers: 4, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
-  { slug: "bmw-x5", model: "BMW X5", maxPassengers: 4, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
+  { slug: "bmw-5-series", model: "BMW 5 Series", description: "Executive sedan for solo travellers and couples.", maxPassengers: 4, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
+  { slug: "bmw-x5", model: "BMW X5", description: "Spacious SUV with room for families and extra bags.", maxPassengers: 4, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
   {
-    slug: "mercedes-v-class", model: "Mercedes-Benz V-Class", maxPassengers: 7, verifiedLoads: [], fares: {}, hasSlidingDoor: true,
+    slug: "mercedes-v-class", model: "Mercedes-Benz V-Class", description: "Comfortable people-mover for families and small groups.", maxPassengers: 6, verifiedLoads: [], fares: {}, hasSlidingDoor: true,
     seatPlan: [
       { label: "Front row", seats: ["passenger", "chauffeur"], facing: "forward", slot: "row-1" },
       { label: "Middle row", seats: ["passenger", "passenger", "passenger"], facing: "forward", slot: "row-2" },
-      { label: "Rear row", seats: ["passenger", "passenger", "passenger"], facing: "forward", slot: "row-3" },
+      { label: "Rear row", seats: ["passenger", "passenger"], facing: "forward", slot: "row-3" },
     ],
   },
-  { slug: "maybach-v-class", model: "Mercedes-Maybach V-Class (converted lounge)", maxPassengers: null, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
-  { slug: "hyundai-staria", model: "Hyundai Staria", maxPassengers: 9, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
-  { slug: "sprinter-16", model: "Mercedes-Benz Sprinter (16-seater)", maxPassengers: 16, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
+  { slug: "maybach-v-class", model: "Mercedes-Maybach V-Class (converted lounge)", description: "Private lounge with reclining seats for a premium arrival.", premium: true, maxPassengers: null, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
+  { slug: "hyundai-staria", model: "Hyundai Staria", description: "Modern minivan for groups of up to nine.", maxPassengers: 9, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
+  { slug: "sprinter-16", model: "Mercedes-Benz Sprinter (16-seater)", description: "Large van for bigger groups and lots of luggage.", minRecommendedPassengers: 10, maxPassengers: 16, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
 ];
 
 export const PHOTO_SLOTS = [
@@ -135,7 +142,9 @@ export function vehicleFit(v: TransferVehicle, t: TransferTrip): Fit {
 /** Vehicles that can seat the group, verified fits first, then smallest first. */
 export function recommendVehicles(t: TransferTrip, list = TRANSFER_VEHICLES) {
   const rank = { fits: 0, ask: 1, "too-small": 2 } as const;
+  const pax = passengersOf(t);
   return list
+    .filter((v) => !v.premium && pax >= (v.minRecommendedPassengers ?? 0))
     .map((v) => ({ vehicle: v, fit: vehicleFit(v, t) }))
     .sort((a, b) => rank[a.fit] - rank[b.fit] || (a.vehicle.maxPassengers ?? 99) - (b.vehicle.maxPassengers ?? 99));
 }
@@ -165,7 +174,7 @@ function itemsText(t: TransferTrip): string | null {
 
 export function vehicleLabel(slug: string): string | null {
   if (!slug || slug === "svrm") return null;
-  return TRANSFER_VEHICLES.find((v) => v.slug === slug)?.model ?? null;
+  return TRANSFER_VEHICLES.find((v) => v.slug === slug)?.model ?? fleet.find((v) => v.slug === slug)?.name ?? null;
 }
 
 /** The WhatsApp draft and website enquiry text — both read the same trip. */

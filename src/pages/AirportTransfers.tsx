@@ -291,9 +291,10 @@ const AirportTransfers = () => {
                     <div className="p-5 flex flex-col gap-3 flex-1">
                       <h3 className="font-serif text-xl">{v.model}</h3>
                       <p className="text-xs text-muted-foreground">{v.maxPassengers ? `Up to ${v.maxPassengers} passengers` : "Ask SVRM to confirm seats"}</p>
-                      <p className={cn("text-xs", fit === "fits" ? "text-gold" : fit === "too-small" ? "text-destructive" : "text-muted-foreground")}>
-                        {fit === "fits" ? "Fits your group and luggage" : fit === "too-small" ? `Seats fewer than ${pax} passengers` : "Ask SVRM to confirm luggage space"}
-                      </p>
+                      <p className="text-sm text-muted-foreground">{v.description}</p>
+                      {fit !== "ask" && <p className={cn("text-xs", fit === "fits" ? "text-gold" : "text-destructive")}>
+                        {fit === "fits" ? "Fits your group and luggage" : `Seats fewer than ${pax} passengers`}
+                      </p>}
                       {fare != null && <p className="text-sm">From R{fare.toLocaleString("en-ZA")}</p>}
                       <div className="mt-auto grid gap-2 pt-2">
                         <button type="button" disabled={fit === "too-small"} onClick={() => choose(v.slug)} className="bg-primary text-primary-foreground uppercase tracking-[0.18em] text-[11px] px-4 py-3 disabled:opacity-40">
@@ -304,6 +305,15 @@ const AirportTransfers = () => {
                   </article>
                 );
               })}
+            </div>
+            <div className="card-luxury p-5 sm:p-6 space-y-3">
+              <p className="eyebrow">Prefer a more premium option?</p>
+              <p className="text-sm text-muted-foreground">Pick any vehicle from the SVRM fleet and we'll confirm it for your transfer.</p>
+              <select aria-label="Any vehicle from the fleet" value={fleet.some((f) => f.slug === trip.vehicle) && !ranked.some((r) => r.vehicle.slug === trip.vehicle) ? trip.vehicle : ""}
+                onChange={(e) => e.target.value && choose(e.target.value)} className={inputCls}>
+                <option value="">Choose any vehicle from our fleet</option>
+                {fleet.map((f) => <option key={f.slug} value={f.slug}>{f.name}</option>)}
+              </select>
             </div>
             <button type="button" onClick={() => choose("svrm")} className={cn("w-full border px-6 py-5 uppercase tracking-[0.22em] text-xs", trip.vehicle === "svrm" ? "border-gold text-gold" : "border-border/60 hover:border-gold")}>
               Let SVRM choose for me
