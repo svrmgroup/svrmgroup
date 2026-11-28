@@ -67,7 +67,6 @@ const VehicleDetailInner = ({ slug, service }: { slug: string; service: "chauffe
               ["Service area", l.serviceArea],
               ["Price", `${price}${service === "chauffeur" ? " — written quote is final" : ""}`],
             ]} />
-            {service === "chauffeur" && vehicle.selfDrive && <p className="text-sm text-muted-foreground">Prefer to drive yourself? <Link className="text-gold underline-offset-4 hover:underline" to={`/rentals/${vehicle.slug}`}>See the {l.name} self-drive rental</Link>.</p>}
             {service === "self-drive" && <p className="text-sm text-muted-foreground">Want a driver? <Link className="text-gold underline-offset-4 hover:underline" to={`/chauffeur/${vehicle.slug}`}>Book the {l.name} with a chauffeur</Link>.</p>}
             <ListingFaqs faqs={l.faqs} title={`${l.name} — questions`} />
             <RelatedLinks links={l.related} />
