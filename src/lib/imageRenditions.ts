@@ -1,8 +1,8 @@
 // Generated responsive display variants; original URLs remain unchanged for CMS, SEO and full-size viewing.
 export type ImageRendition = { src: string; width: number };
 import original0 from "@/assets/airport-transfers-hero.jpg";
-import variant0_0 from "@/assets/responsive/airport-transfers-hero-0f7a4b015d6f-640.webp.asset.json";
-import variant0_1 from "@/assets/responsive/airport-transfers-hero-0f7a4b015d6f-1280.webp.asset.json";
+import variant0_0 from "@/assets/responsive/airport-transfers-hero-svrm-640.webp.asset.json";
+import variant0_1 from "@/assets/responsive/airport-transfers-hero-svrm-1280.webp.asset.json";
 import original1 from "@/assets/anniversary-hero-2.jpg";
 import variant1_0 from "@/assets/responsive/anniversary-hero-2-3f4853f02924-640.webp.asset.json";
 import variant1_1 from "@/assets/responsive/anniversary-hero-2-3f4853f02924-1280.webp.asset.json";
