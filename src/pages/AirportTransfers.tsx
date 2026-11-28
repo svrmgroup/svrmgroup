@@ -14,7 +14,8 @@ import hero from "@/assets/airport-transfers-hero.jpg";
 import SmartImage from "@/components/svrm/SmartImage";
 import { newReference, trackingFields } from "@/lib/enquiryTracking";
 import { vehicles as fleet } from "@/data/vehicles";
-import CabinPanel, { VehicleImage } from "@/components/svrm/airport/CabinPanel";
+import { VehicleImage } from "@/components/svrm/airport/CabinPanel";
+import TimeSelect from "@/components/svrm/airport/TimeSelect";
 import {
   AIRPORTS, airportName, SPECIAL_ITEMS, TRANSFER_VEHICLES, approvedFare, passengersOf, recommendVehicles, transferMessage,
   transferWhatsAppHref, updateTrip, useTrip, vehicleLabel,
@@ -51,12 +52,9 @@ const AirportTransfers = () => {
   const [params, setParams] = useSearchParams();
   const step = (params.get("step") as "journey" | "vehicle" | "review") || "journey";
   const goTo = (s: string) => {
-    setParams((p) => { const n = new URLSearchParams(p); if (s === "journey") n.delete("step"); else n.set("step", s); n.delete("cabin"); return n; });
+    setParams((p) => { const n = new URLSearchParams(p); if (s === "journey") n.delete("step"); else n.set("step", s); return n; });
     document.getElementById("transfer")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
-  const cabinSlug = params.get("cabin");
-  const cabinVehicle = TRANSFER_VEHICLES.find((v) => v.slug === cabinSlug) ?? null;
-  const setCabin = (slug: string | null) => setParams((p) => { const n = new URLSearchParams(p); if (slug) n.set("cabin", slug); else n.delete("cabin"); return n; });
 
   const trip = useTrip();
   const [name, setName] = useState("");
@@ -87,7 +85,7 @@ const AirportTransfers = () => {
     setMissing(false);
     goTo("vehicle");
   };
-  const choose = (slug: string) => { updateTrip({ vehicle: slug }); setCabin(null); goTo("review"); };
+  const choose = (slug: string) => { updateTrip({ vehicle: slug }); goTo("review"); };
 
   const submitEnquiry = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -120,6 +118,12 @@ const AirportTransfers = () => {
   const itemCount = (k: string) => trip.items[k as keyof typeof trip.items] ?? 0;
   const stepNames = [["journey", "Journey"], ["vehicle", "Vehicle"], ["review", "Review"]] as const;
   const stepIndex = stepNames.findIndex(([k]) => k === step);
+  const jumpTo = (k: string) => {
+    if (done || k === step) return;
+    if (k !== "journey" && !journeyReady) { setMissing(true); toast.error("Please add the address, date and time."); goTo("journey"); return; }
+    if (k === "review" && !trip.vehicle) { toast.error("Please choose a vehicle first."); goTo("vehicle"); return; }
+    goTo(k);
+  };
 
   return (
     <>
@@ -181,8 +185,11 @@ const AirportTransfers = () => {
         <ol className="flex items-center gap-2 text-[10px] sm:text-xs uppercase tracking-[0.2em] mb-6" aria-label="Steps">
           {stepNames.map(([k, label], i) => (
             <li key={k} className={cn("flex items-center gap-2", i <= stepIndex ? "text-gold" : "text-muted-foreground")}>
-              <span className={cn("h-6 w-6 rounded-full border flex items-center justify-center", i <= stepIndex ? "border-gold" : "border-border")}>{i + 1}</span>
-              {label}{i < 2 && <span className="w-6 sm:w-10 h-px bg-border/60" />}
+              <button type="button" onClick={() => jumpTo(k)} aria-current={k === step ? "step" : undefined} className="flex items-center gap-2 uppercase tracking-[0.2em] hover:text-gold transition">
+                <span className={cn("h-6 w-6 rounded-full border flex items-center justify-center", i <= stepIndex ? "border-gold" : "border-border")}>{i + 1}</span>
+                {label}
+              </button>
+              {i < 2 && <span className="w-6 sm:w-10 h-px bg-border/60" />}
             </li>
           ))}
         </ol>
@@ -221,7 +228,7 @@ const AirportTransfers = () => {
                 <AddressField value={trip.place} onChange={(place) => updateTrip({ place })} placeholder="Start typing the full address or hotel" className={cn(inputCls, missing && !trip.place.trim() && "border-destructive")} />
               </Field>
               <Field label="Date"><input type="date" min={today()} value={trip.date} onChange={(e) => updateTrip({ date: e.target.value })} className={cn(inputCls, missing && !trip.date && "border-destructive")} /></Field>
-              <Field label={timeLabel} hint="Local time"><input type="time" value={trip.time} onChange={(e) => updateTrip({ time: e.target.value })} className={cn(inputCls, missing && !trip.time && "border-destructive")} /></Field>
+              <Field label={timeLabel} hint="Local time"><TimeSelect label={timeLabel} value={trip.time} onChange={(time) => updateTrip({ time })} className={cn(inputCls, missing && !trip.time && "border-destructive")} /></Field>
               <Field label="Flight number (optional)"><input type="text" value={trip.flight} maxLength={12} onChange={(e) => updateTrip({ flight: e.target.value.toUpperCase() })} placeholder="e.g. BA59" className={inputCls} /></Field>
             </div>
 
@@ -233,7 +240,7 @@ const AirportTransfers = () => {
               {trip.addReturn && (
                 <div className="grid md:grid-cols-3 gap-4 border-l-2 border-gold/40 pl-4">
                   <Field label="Return date"><input type="date" min={trip.date || today()} value={trip.returnDate} onChange={(e) => updateTrip({ returnDate: e.target.value })} className={cn(inputCls, missing && !trip.returnDate && "border-destructive")} /></Field>
-                  <Field label={`Return ${returnTimeLabel.toLowerCase()}`} hint="Local time"><input type="time" value={trip.returnTime} onChange={(e) => updateTrip({ returnTime: e.target.value })} className={cn(inputCls, missing && !trip.returnTime && "border-destructive")} /></Field>
+                  <Field label={`Return ${returnTimeLabel.toLowerCase()}`} hint="Local time"><TimeSelect label={`Return ${returnTimeLabel.toLowerCase()}`} value={trip.returnTime} onChange={(returnTime) => updateTrip({ returnTime })} className={cn(inputCls, missing && !trip.returnTime && "border-destructive")} /></Field>
                   <Field label="Return flight (optional)"><input type="text" maxLength={12} value={trip.returnFlight} onChange={(e) => updateTrip({ returnFlight: e.target.value.toUpperCase() })} className={inputCls} /></Field>
                 </div>
               )}
@@ -289,7 +296,6 @@ const AirportTransfers = () => {
                       </p>
                       {fare != null && <p className="text-sm">From R{fare.toLocaleString("en-ZA")}</p>}
                       <div className="mt-auto grid gap-2 pt-2">
-                        <button type="button" onClick={() => setCabin(v.slug)} className="border border-border/60 hover:border-gold uppercase tracking-[0.18em] text-[11px] px-4 py-3">See seats &amp; luggage</button>
                         <button type="button" disabled={fit === "too-small"} onClick={() => choose(v.slug)} className="bg-primary text-primary-foreground uppercase tracking-[0.18em] text-[11px] px-4 py-3 disabled:opacity-40">
                           {chosen ? <span className="inline-flex items-center gap-1"><Check className="h-3.5 w-3.5" /> Chosen</span> : "Choose this vehicle"}
                         </button>
@@ -302,7 +308,6 @@ const AirportTransfers = () => {
             <button type="button" onClick={() => choose("svrm")} className={cn("w-full border px-6 py-5 uppercase tracking-[0.22em] text-xs", trip.vehicle === "svrm" ? "border-gold text-gold" : "border-border/60 hover:border-gold")}>
               Let SVRM choose for me
             </button>
-            <CabinPanel vehicle={cabinVehicle} open={!!cabinVehicle} onOpenChange={(o) => !o && setCabin(null)} onChoose={() => cabinVehicle && choose(cabinVehicle.slug)} />
           </section>
         ) : (
           <form onSubmit={submitEnquiry} className="card-luxury p-5 sm:p-6 md:p-10 space-y-8">
