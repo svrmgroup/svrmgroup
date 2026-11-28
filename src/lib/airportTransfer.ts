@@ -155,7 +155,7 @@ export function suits(v: TransferVehicle, t: TransferTrip): boolean {
   return t.large + bulky <= (v.maxLarge ?? v.maxPassengers);
 }
 
-/** Up to six non-premium vehicles that suit the group, smallest suitable size first — never oversized vans for small groups. */
+/** Up to six non-premium vehicles that suit the group, smallest suitable size first — never oversized vans for small groups. The V-Class is always shown alongside the Staria. */
 export function recommendVehicles(t: TransferTrip, list = TRANSFER_VEHICLES, limit = 6) {
   const pax = passengersOf(t);
   const fitting = list.filter((v) => !v.premium && suits(v, t));
@@ -169,10 +169,19 @@ export function recommendVehicles(t: TransferTrip, list = TRANSFER_VEHICLES, lim
   }
   const picked = fitting.filter((v) => allowed.has(capacity(v)) && !(v.maxPassengers! >= 9 && pax < 7) && !(v.maxPassengers! >= 16 && pax < 10));
   const pool = picked.length ? picked : fitting;
-  return pool
+  const ranked = pool
     .sort((a, b) => capacity(a) - capacity(b))
-    .slice(0, limit)
-    .map((v) => ({ vehicle: v, fit: vehicleFit(v, t) }));
+    .slice(0, limit);
+  // The V-Class and the Staria are the two van options: when one is suggested, the guest should see the other too.
+  const staria = list.find((v) => v.slug === "hyundai-staria");
+  const showsVClass = ranked.some((v) => v.slug === "mercedes-v-class");
+  const showsStaria = ranked.some((v) => v.slug === "hyundai-staria");
+  if (staria && showsVClass && !showsStaria && fitting.some((v) => v.slug === staria.slug)) {
+    if (ranked.length >= limit) ranked.pop();
+    ranked.push(staria);
+    ranked.sort((a, b) => capacity(a) - capacity(b));
+  }
+  return ranked.map((v) => ({ vehicle: v, fit: vehicleFit(v, t) }));
 }
 
 /** A fare only when SVRM approved one for this route and vehicle. */

@@ -26,8 +26,12 @@ describe("vehicle fit", () => {
   it("too much luggage for a sedan moves up to SUVs", () => {
     expect(slugs({ adults: 2, large: 4 })).not.toContain("mercedes-e-class");
   });
-  it("five guests get the V-Class, not the Staria or Sprinter", () => {
-    expect(slugs({ adults: 5, large: 4 })).toEqual(["mercedes-v-class"]);
+  it("five guests get the V-Class with the Staria, not the Sprinter", () => {
+    expect(slugs({ adults: 5, large: 4 })).toEqual(["mercedes-v-class", "hyundai-staria"]);
+  });
+  it("the Staria is shown whenever the V-Class is", () => {
+    expect(slugs({ adults: 6, large: 6 })).toEqual(["mercedes-v-class", "hyundai-staria"]);
+    expect(slugs({ adults: 2, large: 3 })).toEqual(expect.arrayContaining(["mercedes-v-class", "hyundai-staria"]));
   });
   it("eight guests get the Staria", () => {
     expect(slugs({ adults: 8, large: 6 })).toContain("hyundai-staria");
