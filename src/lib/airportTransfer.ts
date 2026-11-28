@@ -99,24 +99,24 @@ export interface TransferVehicle {
 }
 
 export const TRANSFER_VEHICLES: TransferVehicle[] = [
-  { slug: "mercedes-e-class", model: "Mercedes-Benz E-Class", description: "Executive sedan for one to three guests with light luggage.", maxPassengers: 3, maxLarge: 2, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
-  { slug: "bmw-5-series", model: "BMW 5 Series", description: "Executive sedan for solo travellers and couples.", maxPassengers: 3, maxLarge: 2, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
-  { slug: "mercedes-s-class", model: "Mercedes-Benz S-Class", description: "Flagship sedan comfort for couples and business travellers.", maxPassengers: 3, maxLarge: 2, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
-  { slug: "bmw-7-series", model: "BMW 7 Series", description: "Spacious executive sedan with a calm, quiet cabin.", maxPassengers: 3, maxLarge: 2, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
-  { slug: "bmw-x5", model: "BMW X5", description: "Spacious SUV with room for families and extra bags.", maxPassengers: 4, maxLarge: 4, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
-  { slug: "mercedes-gls", model: "Mercedes-Benz GLS", description: "Large luxury SUV with generous space for four and their luggage.", maxPassengers: 4, maxLarge: 4, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
-  { slug: "range-rover-sport", model: "Range Rover Sport", description: "Refined SUV for couples and small families.", maxPassengers: 4, maxLarge: 3, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
+  { slug: "mercedes-e-class", model: "Mercedes-Benz E-Class", description: "Executive sedan with a smooth, quiet ride.", maxPassengers: 4, maxLarge: 2, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
+  { slug: "bmw-5-series", model: "BMW 5 Series", description: "Executive sedan, sleek and comfortable.", maxPassengers: 3, maxLarge: 2, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
+  { slug: "mercedes-s-class", model: "Mercedes-Benz S-Class", description: "Flagship executive sedan with first-class comfort.", maxPassengers: 4, maxLarge: 2, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
+  { slug: "bmw-7-series", model: "BMW 7 Series", description: "Executive sedan with a spacious, refined cabin.", maxPassengers: 4, maxLarge: 2, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
+  { slug: "bmw-x5", model: "BMW X5", description: "Executive SUV with generous space and comfort.", maxPassengers: 4, maxLarge: 4, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
+  { slug: "mercedes-gls", model: "Mercedes-Benz GLS", description: "Large luxury SUV, spacious and comfortable.", maxPassengers: 4, maxLarge: 4, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
+  { slug: "range-rover-sport", model: "Range Rover Sport", description: "Refined luxury SUV with a comfortable ride.", maxPassengers: 4, maxLarge: 3, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
   {
-    slug: "mercedes-v-class", model: "Mercedes-Benz V-Class", description: "Comfortable people-mover for families and small groups.", maxPassengers: 6, maxLarge: 6, verifiedLoads: [], fares: {}, hasSlidingDoor: true,
+    slug: "mercedes-v-class", model: "Mercedes-Benz V-Class", description: "Executive van with lounge-style comfort.", maxPassengers: 6, maxLarge: 6, verifiedLoads: [], fares: {}, hasSlidingDoor: true,
     seatPlan: [
       { label: "Front row", seats: ["passenger", "chauffeur"], facing: "forward", slot: "row-1" },
       { label: "Middle row", seats: ["passenger", "passenger", "passenger"], facing: "forward", slot: "row-2" },
       { label: "Rear row", seats: ["passenger", "passenger"], facing: "forward", slot: "row-3" },
     ],
   },
-  { slug: "maybach-v-class", model: "Mercedes-Maybach V-Class (converted lounge)", description: "Private lounge with reclining seats for a special arrival.", premium: true, maxPassengers: null, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
-  { slug: "hyundai-staria", model: "Hyundai Staria", description: "Modern minivan for groups of up to nine.", maxPassengers: 9, maxLarge: 8, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
-  { slug: "sprinter-16", model: "Mercedes-Benz Sprinter (16-seater)", description: "Large van for bigger groups and lots of luggage.", maxPassengers: 16, maxLarge: 16, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
+  { slug: "maybach-v-class", model: "Mercedes-Maybach V-Class (converted lounge)", description: "Private lounge with reclining massage seats.", premium: true, maxPassengers: null, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
+  { slug: "hyundai-staria", model: "Hyundai Staria", description: "Modern, comfortable minivan with ample space.", maxPassengers: 9, maxLarge: 8, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
+  { slug: "sprinter-16", model: "Mercedes-Benz Sprinter (16-seater)", description: "Spacious executive coach with comfortable seating.", maxPassengers: 16, maxLarge: 16, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
 ];
 
 export const PHOTO_SLOTS = [
@@ -162,7 +162,11 @@ export function recommendVehicles(t: TransferTrip, list = TRANSFER_VEHICLES, lim
   const capacity = (v: TransferVehicle) => loadUnits(v.maxPassengers ?? 0, v.maxLarge ?? 0, 0);
   const sizes = [...new Set(fitting.map(capacity))].sort((a, b) => a - b);
   // Smallest suitable size, plus the next sizes up; vans only when the group needs them.
-  const allowed = new Set(sizes.slice(0, 3));
+  const allowed = new Set<number>();
+  for (const size of sizes) {
+    if (fitting.filter((v) => allowed.has(capacity(v))).length >= limit) break;
+    allowed.add(size);
+  }
   const picked = fitting.filter((v) => allowed.has(capacity(v)) && !(v.maxPassengers! >= 9 && pax < 7) && !(v.maxPassengers! >= 16 && pax < 10));
   const pool = picked.length ? picked : fitting;
   return pool

@@ -285,7 +285,7 @@ const AirportTransfers = () => {
                 const chosen = trip.vehicle === v.slug;
                 return (
                   <article key={v.slug} data-testid={`vehicle-${v.slug}`} className={cn("card-luxury flex flex-col", chosen && "ring-2 ring-gold", fit === "too-small" && "opacity-50")}>
-                    <div className="aspect-[3/2] bg-surface-deep overflow-hidden">
+                    <div className="bg-surface-deep overflow-hidden">
                       <VehicleImage slug={v.slug} fallback={imageOf(v.slug)} alt={v.model} />
                     </div>
                     <div className="p-5 flex flex-col gap-3 flex-1">

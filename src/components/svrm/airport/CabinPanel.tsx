@@ -25,7 +25,7 @@ function SlotPhoto({ vehicle, slot, label, captionFallback }: { vehicle: string;
 export function VehicleImage({ slug, fallback, alt }: { slug: string; fallback?: string; alt: string }) {
   const { data } = useListingPhotoRows("service", photoSlotKey(slug, "exterior"));
   const src = data?.[0]?.url ?? fallback;
-  return src ? <SmartImage src={src} alt={data?.[0]?.alt_text || alt} wrapperClassName="w-full h-full" className="w-full h-full object-contain" loading="eager" /> : null;
+  return src ? <SmartImage src={src} alt={data?.[0]?.alt_text || alt} wrapperClassName="w-full" className="w-full h-auto block" loading="eager" /> : null;
 }
 
 function SlotsOrNote({ vehicle, slots }: { vehicle: string; slots: { slot: string; label: string }[] }) {
