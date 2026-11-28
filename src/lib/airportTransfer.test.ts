@@ -16,9 +16,21 @@ describe("vehicle fit", () => {
   it("children count as passengers", () => {
     expect(vehicleFit(v("bmw-5-series"), trip({ adults: 3, children: 2 }))).toBe("too-small");
   });
-  it("too-small vehicles sort last", () => {
-    const r = recommendVehicles(trip({ adults: 6, large: 6 }));
-    expect(r.at(-1)!.fit).toBe("too-small");
+  const slugs = (p: Partial<TransferTrip>) => recommendVehicles(trip(p)).map((x) => x.vehicle.slug);
+  it("two guests get six cars, no vans", () => {
+    const r = slugs({ adults: 2, large: 2 });
+    expect(r).toHaveLength(6);
+    expect(r).not.toContain("mercedes-v-class");
+    expect(r).not.toContain("hyundai-staria");
+  });
+  it("too much luggage for a sedan moves up to SUVs", () => {
+    expect(slugs({ adults: 2, large: 4 })).not.toContain("mercedes-e-class");
+  });
+  it("five guests get the V-Class, not the Staria or Sprinter", () => {
+    expect(slugs({ adults: 5, large: 4 })).toEqual(["mercedes-v-class"]);
+  });
+  it("eight guests get the Staria", () => {
+    expect(slugs({ adults: 8, large: 6 })).toContain("hyundai-staria");
   });
   it("sprinter only recommended from 10 passengers", () => {
     expect(recommendVehicles(trip({ adults: 9 })).some((x) => x.vehicle.slug === "sprinter-16")).toBe(false);

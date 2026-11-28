@@ -307,8 +307,8 @@ const AirportTransfers = () => {
               })}
             </div>
             <div className="card-luxury p-5 sm:p-6 space-y-3">
-              <p className="eyebrow">Prefer a more premium option?</p>
-              <p className="text-sm text-muted-foreground">Pick any vehicle from the SVRM fleet and we'll confirm it for your transfer.</p>
+              <p className="eyebrow">Have a specific car in mind?</p>
+              <p className="text-sm text-muted-foreground">Choose any vehicle from the SVRM fleet and we'll confirm it for your transfer.</p>
               <select aria-label="Any vehicle from the fleet" value={fleet.some((f) => f.slug === trip.vehicle) && !ranked.some((r) => r.vehicle.slug === trip.vehicle) ? trip.vehicle : ""}
                 onChange={(e) => e.target.value && choose(e.target.value)} className={inputCls}>
                 <option value="">Choose any vehicle from our fleet</option>

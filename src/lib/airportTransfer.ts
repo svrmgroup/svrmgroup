@@ -94,24 +94,29 @@ export interface TransferVehicle {
   description: string;
   /** Premium vehicles stay available via "any vehicle" but are not recommended. */
   premium?: boolean;
-  /** Only recommended from this many passengers (large vans). */
-  minRecommendedPassengers?: number;
+  /** Typical large suitcases for a full cabin (guide only, not a verified load). */
+  maxLarge?: number;
 }
 
 export const TRANSFER_VEHICLES: TransferVehicle[] = [
-  { slug: "bmw-5-series", model: "BMW 5 Series", description: "Executive sedan for solo travellers and couples.", maxPassengers: 4, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
-  { slug: "bmw-x5", model: "BMW X5", description: "Spacious SUV with room for families and extra bags.", maxPassengers: 4, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
+  { slug: "mercedes-e-class", model: "Mercedes-Benz E-Class", description: "Executive sedan for one to three guests with light luggage.", maxPassengers: 3, maxLarge: 2, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
+  { slug: "bmw-5-series", model: "BMW 5 Series", description: "Executive sedan for solo travellers and couples.", maxPassengers: 3, maxLarge: 2, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
+  { slug: "mercedes-s-class", model: "Mercedes-Benz S-Class", description: "Flagship sedan comfort for couples and business travellers.", maxPassengers: 3, maxLarge: 2, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
+  { slug: "bmw-7-series", model: "BMW 7 Series", description: "Spacious executive sedan with a calm, quiet cabin.", maxPassengers: 3, maxLarge: 2, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
+  { slug: "bmw-x5", model: "BMW X5", description: "Spacious SUV with room for families and extra bags.", maxPassengers: 4, maxLarge: 4, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
+  { slug: "mercedes-gls", model: "Mercedes-Benz GLS", description: "Large luxury SUV with generous space for four and their luggage.", maxPassengers: 4, maxLarge: 4, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
+  { slug: "range-rover-sport", model: "Range Rover Sport", description: "Refined SUV for couples and small families.", maxPassengers: 4, maxLarge: 3, verifiedLoads: [], fares: {}, hasSlidingDoor: false },
   {
-    slug: "mercedes-v-class", model: "Mercedes-Benz V-Class", description: "Comfortable people-mover for families and small groups.", maxPassengers: 6, verifiedLoads: [], fares: {}, hasSlidingDoor: true,
+    slug: "mercedes-v-class", model: "Mercedes-Benz V-Class", description: "Comfortable people-mover for families and small groups.", maxPassengers: 6, maxLarge: 6, verifiedLoads: [], fares: {}, hasSlidingDoor: true,
     seatPlan: [
       { label: "Front row", seats: ["passenger", "chauffeur"], facing: "forward", slot: "row-1" },
       { label: "Middle row", seats: ["passenger", "passenger", "passenger"], facing: "forward", slot: "row-2" },
       { label: "Rear row", seats: ["passenger", "passenger"], facing: "forward", slot: "row-3" },
     ],
   },
-  { slug: "maybach-v-class", model: "Mercedes-Maybach V-Class (converted lounge)", description: "Private lounge with reclining seats for a premium arrival.", premium: true, maxPassengers: null, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
-  { slug: "hyundai-staria", model: "Hyundai Staria", description: "Modern minivan for groups of up to nine.", maxPassengers: 9, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
-  { slug: "sprinter-16", model: "Mercedes-Benz Sprinter (16-seater)", description: "Large van for bigger groups and lots of luggage.", minRecommendedPassengers: 10, maxPassengers: 16, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
+  { slug: "maybach-v-class", model: "Mercedes-Maybach V-Class (converted lounge)", description: "Private lounge with reclining seats for a special arrival.", premium: true, maxPassengers: null, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
+  { slug: "hyundai-staria", model: "Hyundai Staria", description: "Modern minivan for groups of up to nine.", maxPassengers: 9, maxLarge: 8, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
+  { slug: "sprinter-16", model: "Mercedes-Benz Sprinter (16-seater)", description: "Large van for bigger groups and lots of luggage.", maxPassengers: 16, maxLarge: 16, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
 ];
 
 export const PHOTO_SLOTS = [
@@ -139,14 +144,31 @@ export function vehicleFit(v: TransferVehicle, t: TransferTrip): Fit {
   return covered ? "fits" : "ask";
 }
 
-/** Vehicles that can seat the group, verified fits first, then smallest first. */
-export function recommendVehicles(t: TransferTrip, list = TRANSFER_VEHICLES) {
-  const rank = { fits: 0, ask: 1, "too-small": 2 } as const;
+/** Rough size of a vehicle: seats plus luggage, where a large case counts as one unit and two cabin bags as one. */
+const loadUnits = (pax: number, large: number, cabin: number) => pax + large + Math.ceil(cabin / 2);
+
+/** Whether a vehicle comfortably takes the group and luggage (seat count and typical boot space). */
+export function suits(v: TransferVehicle, t: TransferTrip): boolean {
   const pax = passengersOf(t);
-  return list
-    .filter((v) => !v.premium && pax >= (v.minRecommendedPassengers ?? 0))
-    .map((v) => ({ vehicle: v, fit: vehicleFit(v, t) }))
-    .sort((a, b) => rank[a.fit] - rank[b.fit] || (a.vehicle.maxPassengers ?? 99) - (b.vehicle.maxPassengers ?? 99));
+  if (v.maxPassengers == null || pax > v.maxPassengers) return false;
+  const bulky = Object.values(t.items).reduce((a, n) => a + (n ?? 0), 0);
+  return t.large + bulky <= (v.maxLarge ?? v.maxPassengers);
+}
+
+/** Up to six non-premium vehicles that suit the group, smallest suitable size first — never oversized vans for small groups. */
+export function recommendVehicles(t: TransferTrip, list = TRANSFER_VEHICLES, limit = 6) {
+  const pax = passengersOf(t);
+  const fitting = list.filter((v) => !v.premium && suits(v, t));
+  const capacity = (v: TransferVehicle) => loadUnits(v.maxPassengers ?? 0, v.maxLarge ?? 0, 0);
+  const sizes = [...new Set(fitting.map(capacity))].sort((a, b) => a - b);
+  // Smallest suitable size, plus the next sizes up; vans only when the group needs them.
+  const allowed = new Set(sizes.slice(0, 3));
+  const picked = fitting.filter((v) => allowed.has(capacity(v)) && !(v.maxPassengers! >= 9 && pax < 7) && !(v.maxPassengers! >= 16 && pax < 10));
+  const pool = picked.length ? picked : fitting;
+  return pool
+    .sort((a, b) => capacity(a) - capacity(b))
+    .slice(0, limit)
+    .map((v) => ({ vehicle: v, fit: vehicleFit(v, t) }));
 }
 
 /** A fare only when SVRM approved one for this route and vehicle. */

@@ -1,3 +1,4 @@
+import SmartImage from "@/components/svrm/SmartImage";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -24,7 +25,7 @@ function SlotPhoto({ vehicle, slot, label, captionFallback }: { vehicle: string;
 export function VehicleImage({ slug, fallback, alt }: { slug: string; fallback?: string; alt: string }) {
   const { data } = useListingPhotoRows("service", photoSlotKey(slug, "exterior"));
   const src = data?.[0]?.url ?? fallback;
-  return src ? <img src={src} alt={data?.[0]?.alt_text || alt} className="w-full h-full object-cover" loading="lazy" /> : null;
+  return src ? <SmartImage src={src} alt={data?.[0]?.alt_text || alt} wrapperClassName="w-full h-full" className="w-full h-full object-contain" loading="eager" /> : null;
 }
 
 function SlotsOrNote({ vehicle, slots }: { vehicle: string; slots: { slot: string; label: string }[] }) {
