@@ -14,8 +14,20 @@ export const TIKTOK_URL = "https://www.tiktok.com/@svrmgroup";
 export const WHATSAPP_URL =
   "https://wa.me/27730641481?text=Hi%20SVRM%20Group%2C%20I%27d%20like%20to%20make%20an%20enquiry.%20Please%20assist%20me%20with%20availability%20and%20booking%20details";
 
-/** Kept for backwards compatibility with existing call sites. Always returns the single WhatsApp URL. */
-export const buildWhatsAppUrl = (_subject?: string) => WHATSAPP_URL;
+const withText = (text: string) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+/** Prices never go into prefilled messages (owner rule). */
+const noPrices = (t: string) => t.replace(/\s*(?:from\s+)?R\s?\d[\d,\s]*(?:\.\d+)?(?:\s*(?:\/|per)\s*\w+)?/gi, "").replace(/\s{2,}/g, " ").trim();
 
-/** Kept for backwards compatibility with existing call sites. Always returns the single WhatsApp URL. */
-export const buildWhatsAppUrlRaw = (_fullMessage?: string) => WHATSAPP_URL;
+/** WhatsApp link naming the exact vehicle, property or service the guest picked. Full messages ("Hi ...") pass through. */
+export const buildWhatsAppUrl = (subject?: string) => {
+  const s = noPrices(subject || "");
+  if (!s) return WHATSAPP_URL;
+  if (/^(hi|hello|hallo)\b/i.test(s)) return withText(s);
+  return withText(`Hi SVRM Group, I'd like to enquire about ${s.replace(/[.\s]+$/, "")}. Please assist me with availability and booking details.`);
+};
+
+/** WhatsApp link with an exact prefilled message. */
+export const buildWhatsAppUrlRaw = (fullMessage?: string) => {
+  const s = noPrices(fullMessage || "");
+  return s ? withText(s) : WHATSAPP_URL;
+};
