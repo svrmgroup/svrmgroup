@@ -27,6 +27,7 @@ const WhatsAppClickTracker = () => {
       const href = anchor.getAttribute("href") || "";
       if (!href.includes("wa.me/")) return;
       const path = window.location.pathname;
+      if (path.startsWith("/admin")) return; // admin replies to customers/suppliers: no rewrite, no tracking
       const reference = newReference();
       anchor.setAttribute("href", withServiceMessage(href, path, reference, getSavedLanguage()));
       const sourceLabel =

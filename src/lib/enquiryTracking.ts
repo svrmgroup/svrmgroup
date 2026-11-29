@@ -71,6 +71,8 @@ export function withServiceMessage(href: string, path: string, reference: string
   let url: URL;
   try { url = new URL(href); } catch { return href; }
   if (!url.hostname.endsWith("wa.me")) return href;
+  // Only guest links to SVRM's own number get the service message; links to customers or suppliers stay untouched.
+  if (url.pathname.replace(/\D/g, "") !== WHATSAPP_NUMBER) return href;
   const existing = url.searchParams.get("text") || "";
   const base = !existing || existing.startsWith(GENERIC_PREFILL_START) ? serviceMessage(path, lang) : existing.replace(/\s*Ref: SV-[A-Z0-9]{5,8}\s*$/, "");
   const label = lang === "de" ? "Referenz" : "Ref";

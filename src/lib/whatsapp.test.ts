@@ -10,3 +10,10 @@ describe("buildWhatsAppUrl", () => {
   });
   it("falls back to the generic link", () => { expect(buildWhatsAppUrl()).toBe(WHATSAPP_URL); });
 });
+import { withServiceMessage } from "./enquiryTracking";
+describe("withServiceMessage", () => {
+  it("leaves links to other numbers alone", () => {
+    const href = "https://wa.me/447700900123?text=Hi";
+    expect(withServiceMessage(href, "/admin/enquiries", "SV-ABCDE")).toBe(href);
+  });
+});
