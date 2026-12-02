@@ -17,3 +17,19 @@ describe("withServiceMessage", () => {
     expect(withServiceMessage(href, "/admin/enquiries", "SV-ABCDE")).toBe(href);
   });
 });
+
+describe("WhatsApp price filter keeps guest details", () => {
+  it("keeps model names, months and words before numbers", async () => {
+    const { buildWhatsAppUrl } = await import("./whatsapp");
+    const msg = decodeURIComponent(buildWhatsAppUrl("Robinson R44, 14–18 Mar 2026, for 3 days, under 10"));
+    expect(msg).toContain("Robinson R44");
+    expect(msg).toContain("Mar 2026");
+    expect(msg).toContain("for 3 days");
+    expect(msg).toContain("under 10");
+  });
+  it("still removes rand prices", async () => {
+    const { buildWhatsAppUrl } = await import("./whatsapp");
+    const msg = decodeURIComponent(buildWhatsAppUrl("Phantom from R40,000/day"));
+    expect(msg).not.toContain("40");
+  });
+});

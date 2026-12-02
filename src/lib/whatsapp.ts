@@ -16,7 +16,7 @@ export const WHATSAPP_URL =
 
 const withText = (text: string) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 /** Prices never go into prefilled messages (owner rule). */
-const noPrices = (t: string) => t.replace(/\s*(?:from\s+)?R\s?\d[\d,\s]*(?:\.\d+)?(?:\s*(?:\/|per)\s*\w+)?/gi, "").replace(/\s{2,}/g, " ").trim();
+const noPrices = (t: string) => t.replace(/\s*(?:[Ff]rom\s+)?\bR\s?(?:\d{1,3}(?:[ ,]\d{3})+|\d{3,})(?:\.\d+)?(?:\s*(?:\/|per)\s*[a-z]+)?/g, "").replace(/\s{2,}/g, " ").trim();
 
 /** WhatsApp link naming the exact vehicle, property or service the guest picked. Full messages ("Hi ...") pass through. */
 export const buildWhatsAppUrl = (subject?: string) => {
