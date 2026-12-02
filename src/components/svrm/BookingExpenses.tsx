@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { calculateProfit } from "@/lib/profitCalculator";
 
 const CATEGORIES = ["fuel", "cleaning", "supplier", "marketing", "staff", "commission", "maintenance", "utilities", "software", "insurance", "other"];
 
@@ -15,7 +16,7 @@ interface Row {
 }
 
 /** Inline expense tracker attached to a single manual booking. */
-export default function BookingExpenses({ bookingId, currency = "ZAR" }: { bookingId: string; currency?: string }) {
+export default function BookingExpenses({ bookingId, currency = "ZAR", revenue }: { bookingId: string; currency?: string; revenue?: number }) {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -41,7 +42,10 @@ export default function BookingExpenses({ bookingId, currency = "ZAR" }: { booki
 
   useEffect(() => { load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [bookingId]);
 
-  const total = rows.reduce((s, r) => s + Number(r.amount || 0), 0);
+  const sameCurrency = rows.filter((r) => (r.currency || currency) === currency);
+  const total = sameCurrency.reduce((s, r) => s + Number(r.amount || 0), 0);
+  const otherCurrencyCount = rows.length - sameCurrency.length;
+  const result = revenue != null ? calculateProfit(Number(revenue) || 0, total) : null;
 
   const add = async () => {
     const amount = Number(form.amount);
@@ -100,6 +104,18 @@ export default function BookingExpenses({ bookingId, currency = "ZAR" }: { booki
         </div>
       ) : (
         <p className="text-xs text-muted-foreground mb-3">No expenses logged for this booking yet.</p>
+      )}
+
+      {result && !loading && (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4 border border-primary/30 bg-background/40 p-3 text-xs" data-testid="booking-profit">
+          <div><p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Booking total</p><p className="mt-1">{currency} {Number(revenue).toLocaleString()}</p></div>
+          <div><p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Expenses</p><p className="mt-1">{currency} {total.toLocaleString()}</p></div>
+          <div><p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{result.profit < 0 ? "Loss" : "Profit"}</p><p className={`mt-1 font-serif text-base ${result.profit < 0 ? "text-destructive" : "text-gold"}`}>{currency} {result.profit.toLocaleString()}</p></div>
+          <div><p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Margin</p><p className="mt-1">{result.margin == null ? "—" : `${result.margin.toFixed(1)}%`}</p></div>
+          {otherCurrencyCount > 0 && (
+            <p className="col-span-full text-[11px] text-muted-foreground">{otherCurrencyCount} expense(s) in another currency are not included in this profit.</p>
+          )}
+        </div>
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 items-center">

@@ -533,7 +533,7 @@ const AdminManualBookings = () => {
                     </div>
 
                     <div className="border-t border-border/40 pt-4">
-                      <BookingExpenses bookingId={r.id} currency={r.currency} />
+                      <BookingExpenses bookingId={r.id} currency={r.currency} revenue={Number(r.subtotal) || 0} />
                     </div>
 
                     <label className="block">
