@@ -56,7 +56,7 @@ const AdminEnquiries = () => {
     load();
   }, []);
 
-  const update = async (id: string, patch: Partial<Row>) => {
+  const update = async (id: string, patch: Omit<Partial<Row>, "contribution">) => {
     const { data, error } = await supabase.from("enquiries").update(patch).eq("id", id).select("*").single();
     if (error) return toast.error(error.message);
     setRows((r) => r.map((x) => (x.id === id ? (data as Row) : x)));
