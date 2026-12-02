@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Plus, Trash2, Download } from "lucide-react";
+import ProfitCalculator from "@/components/admin/ProfitCalculator";
 
 const CATEGORIES = ["fuel", "cleaning", "supplier", "marketing", "staff", "commission", "maintenance", "utilities", "software", "insurance", "other"];
 
@@ -138,6 +139,8 @@ const AdminExpenses = () => {
           }
         </div>
       </div>
+
+      <ProfitCalculator />
 
       <div className="card-luxury p-5 space-y-4">
         <p className="eyebrow">Add expense</p>

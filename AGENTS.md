@@ -1,4 +1,5 @@
 # Project rules
+- The admin Expenses page includes a local-only profit calculator with tested single-currency arithmetic; estimates never modify saved expenses or P&L records.
 - Display media through shared responsive-image renditions and adaptive background-video sources; retain original URLs for CMS, image search and explicit full-size viewing so speed improvements cannot replace masters or alter business content.
 - Prefer HD background-video renditions on normal connections, including phones; reserve smaller copies for constrained networks to avoid unnecessary softness without downloading heavy masters.
 - Remote assistant tools live in src/lib/mcp and require verified OAuth client tokens and the existing admin role; create/update tools additionally require per-user/client management consent and a token issued after consent, preserving RLS and prior read-only grants.
