@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { MapPin } from "lucide-react";
 
-type Suggestion = { placeId: string; text: string };
+type Suggestion = { placeId: string; text: string; sig?: string };
 
 /** Free-text address with Google suggestions as the guest types; typing a full address by hand always works. */
 const AddressField = ({ value, onChange, placeholder, className }: { value: string; onChange: (v: string) => void; placeholder?: string; className?: string }) => {
@@ -31,7 +31,7 @@ const AddressField = ({ value, onChange, placeholder, className }: { value: stri
     setOpen(false);
     setItems([]);
     onChange(s.text);
-    const { data } = await supabase.functions.invoke("places-suggest", { body: { action: "details", placeId: s.placeId, sessionToken: token.current } });
+    const { data } = await supabase.functions.invoke("places-suggest", { body: { action: "details", placeId: s.placeId, sig: s.sig, sessionToken: token.current } });
     token.current = crypto.randomUUID();
     if (data?.label) onChange(data.label);
   };
