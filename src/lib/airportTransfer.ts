@@ -1,4 +1,5 @@
 import { vehicles as fleet } from "@/data/vehicles";
+import { MAYBACH_V_CLASS_MAX_PASSENGERS } from "@/seo/vehicleServices";
 // Airport transfer journey: shared trip state, vehicle fit rules and the enquiry text.
 // One store feeds the page form, the review screen, the website enquiry and the floating WhatsApp button.
 import { useSyncExternalStore } from "react";
@@ -114,7 +115,7 @@ export const TRANSFER_VEHICLES: TransferVehicle[] = [
       { label: "Rear row", seats: ["passenger", "passenger"], facing: "forward", slot: "row-3" },
     ],
   },
-  { slug: "maybach-v-class", model: "Mercedes-Maybach V-Class (converted lounge)", description: "Private rear lounge with reclining massage seats for four guests.", premium: true, maxPassengers: 4, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
+  { slug: "maybach-v-class", model: "Mercedes-Maybach V-Class (converted lounge)", description: "Private rear lounge with reclining massage seats for four guests.", premium: true, maxPassengers: MAYBACH_V_CLASS_MAX_PASSENGERS, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
   { slug: "hyundai-staria", model: "Hyundai Staria", description: "Modern, comfortable minivan with ample space.", maxPassengers: 9, maxLarge: 8, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
   { slug: "sprinter-16", model: "Mercedes-Benz Sprinter (16-seater)", description: "Spacious executive coach with comfortable seating.", maxPassengers: 16, maxLarge: 16, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
 ];
@@ -135,6 +136,12 @@ export const photoSlotKey = (vehicleSlug: string, slot: string) => `airport-${ve
 export const passengersOf = (t: Pick<TransferTrip, "adults" | "children">) => t.adults + t.children;
 
 export type Fit = "fits" | "ask" | "too-small";
+
+/** Known passenger limits also apply to manual fleet choices. */
+export function canSelectVehicle(slug: string, t: TransferTrip): boolean {
+  const vehicle = TRANSFER_VEHICLES.find((v) => v.slug === slug);
+  return !vehicle || vehicle.maxPassengers == null || passengersOf(t) <= vehicle.maxPassengers;
+}
 
 /** "fits" only when a physically verified load covers every passenger and bag. */
 export function vehicleFit(v: TransferVehicle, t: TransferTrip): Fit {
@@ -226,7 +233,7 @@ export function transferMessage(t: TransferTrip): string {
     lines.push(`Hi SVRM Group, I'd like a quote for an airport departure transfer${on}.`);
     lines.push(`Please collect us${t.time ? ` at ${t.time}` : ""} from ${place} and take us to ${AIRPORT}${flight ? ` for flight ${flight}` : ""}.`);
   }
-  const vehicle = vehicleLabel(t.vehicle);
+  const vehicle = canSelectVehicle(t.vehicle, t) ? vehicleLabel(t.vehicle) : null;
   lines.push(vehicle ? `We'd prefer the ${vehicle}.` : "Please choose the best vehicle for us.");
   const load = [passengerText(t), t.large ? plural(t.large, "large suitcase") : null, t.cabin ? plural(t.cabin, "cabin bag") : null].filter(Boolean) as string[];
   lines.push(`We have ${load.length > 1 ? `${load.slice(0, -1).join(", ")} and ${load.at(-1)}` : `${load[0]} and no luggage`}.`);
@@ -256,6 +263,7 @@ const subs = new Set<() => void>();
 
 export function updateTrip(patch: Partial<TransferTrip>) {
   state = { ...state, ...patch };
+  if (!canSelectVehicle(state.vehicle, state)) state = { ...state, vehicle: "" };
   touched = true;
   subs.forEach((f) => f());
 }

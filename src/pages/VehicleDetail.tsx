@@ -9,26 +9,27 @@ import { Breadcrumbs, FactList, ListingFaqs, RelatedLinks, breadcrumbSchema, lis
 import { findVehicle, vehicleListing, SITE_URL } from "@/data/listings";
 import { useListingPhotos } from "@/hooks/useListingPhotos";
 import { useCurrency } from "@/lib/currency";
+import { MAYBACH_V_CLASS_DESCRIPTION, MAYBACH_V_CLASS_MAX_PASSENGERS, vehicleSearchKeywords } from "@/seo/vehicleServices";
 
 const VehicleDetailInner = ({ slug, service }: { slug: string; service: "chauffeur" | "self-drive" }) => {
   const vehicle = findVehicle(slug)!;
   const l = vehicleListing(vehicle, service);
   const { format } = useCurrency();
   const photos = useListingPhotos("vehicle", vehicle.slug, l.photos, l.name);
-  const enquiry = { id: `vehicle:${l.slug}:${service}`, name: l.name, kind: service, url: l.url, path: l.path } as const;
+  const enquiry = { id: `vehicle:${l.slug}:${service}`, name: l.name, kind: service, url: l.url, path: l.path, ...(l.slug === "maybach-v-class" ? { maxPassengers: MAYBACH_V_CLASS_MAX_PASSENGERS } : {}) } as const;
   useListingPage(enquiry, "vehicle");
   const parent = service === "chauffeur" ? { label: "Chauffeur", to: "/chauffeur" } : { label: "Rentals", to: "/rentals" };
   const crumbs = [{ label: "Home", to: "/" }, parent, { label: l.name, to: l.path }];
   const price = service === "chauffeur" ? `From ${format(vehicle.fromZAR)} / day` : "On enquiry";
   const title = service === "chauffeur" ? `${l.name} with Chauffeur Cape Town | SVRM Group` : `${l.name} Self-Drive Rental Cape Town | SVRM Group`;
-  const description = `${l.name} ${service === "chauffeur" ? "with a private chauffeur" : "self-drive rental"} in Cape Town. ${l.passengers}. ${l.priceLabel}. Check availability on WhatsApp.`.slice(0, 300);
+  const description = l.slug === "maybach-v-class" ? MAYBACH_V_CLASS_DESCRIPTION : `${l.name} ${service === "chauffeur" ? "with a private chauffeur" : "self-drive rental"} in Cape Town. ${l.passengers}. ${l.priceLabel}. Check availability on WhatsApp.`.slice(0, 300);
   return (
     <main className="bg-background text-foreground min-h-screen pb-24 lg:pb-0">
       <Seo
         title={title}
         description={description}
         path={l.path}
-        keywords={[`${l.name} Cape Town`, `${l.name} ${l.service === "chauffeur" ? "chauffeur" : "rental"} Cape Town`, `hire ${l.name} Cape Town`, `${l.name} airport transfer Cape Town`, `${l.name} wedding car Cape Town`, `luxury ${l.service === "chauffeur" ? "chauffeur" : "car rental"} Cape Town`, `${l.name} hire Western Cape`].join(", ")}
+        keywords={[...(service === "chauffeur" ? [vehicleSearchKeywords([vehicle])] : []), `${l.name} Cape Town`, `${l.name} ${l.service === "chauffeur" ? "chauffeur" : "rental"} Cape Town`, `hire ${l.name} Cape Town`, `${l.name} airport transfer Cape Town`, `${l.name} wedding car Cape Town`, `luxury ${l.service === "chauffeur" ? "chauffeur" : "car rental"} Cape Town`, `${l.name} hire Western Cape`].join(", ")}
         image={photos[0]?.src}
         jsonLd={[
           breadcrumbSchema(crumbs),

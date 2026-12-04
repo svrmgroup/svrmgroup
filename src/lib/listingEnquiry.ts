@@ -13,6 +13,7 @@ export interface EnquiryListing {
   url: string;
   /** Optional preselected detail, e.g. occasion or charter type. */
   detail?: string;
+  maxPassengers?: number;
 }
 
 export interface EnquiryInput {
@@ -84,7 +85,7 @@ export function enquiryFields(kind: EnquiryKind) {
 
 export type EnquiryErrors = Partial<Record<"startDate" | "endDate" | "guests" | "pickup" | "destination" | "time", string>>;
 
-export function validateEnquiry(kind: EnquiryKind, input: EnquiryInput, today = todayIso()): { errors: EnquiryErrors; sameDay: boolean } {
+export function validateEnquiry(kind: EnquiryKind, input: EnquiryInput, today = todayIso(), maxPassengers?: number): { errors: EnquiryErrors; sameDay: boolean } {
   const f = enquiryFields(kind);
   const errors: EnquiryErrors = {};
   const start = input.startDate?.trim();
@@ -100,6 +101,7 @@ export function validateEnquiry(kind: EnquiryKind, input: EnquiryInput, today = 
   }
   if (!input.guests || input.guests < 1 || !Number.isInteger(input.guests)) errors.guests = "Enter how many guests.";
   else if (input.guests > 500) errors.guests = "For very large groups, message us directly.";
+  else if (maxPassengers != null && input.guests > maxPassengers) errors.guests = `This vehicle allows a maximum of ${maxPassengers} passengers. Please choose a larger vehicle.`;
   if (kind === "airport") {
     if (!input.pickup?.trim()) errors.pickup = "Enter the pickup.";
     if (!input.destination?.trim()) errors.destination = "Enter the destination.";

@@ -5,7 +5,7 @@ import { vehicles, type Vehicle } from "@/data/vehicles";
 import { stays, type Stay } from "@/data/stays";
 import { stayGalleries } from "@/data/stayGalleries";
 import { guestLabel, poolAnswer, poolLabel, stayFacts, stayHasPublicRate } from "@/data/stayFacts";
-import { MAYBACH_DESCRIPTION, PHANTOM_DESCRIPTION, FLAGSHIP_SLUG } from "@/seo/vehicleServices";
+import { MAYBACH_V_CLASS_DESCRIPTION, MAYBACH_DESCRIPTION, PHANTOM_DESCRIPTION, FLAGSHIP_SLUG } from "@/seo/vehicleServices";
 import { allTourPackages } from "@/data/tourPackages";
 import { tourPackagePhotos } from "@/data/tourPhotos";
 
@@ -111,7 +111,7 @@ export function vehicleListing(v: Vehicle, service: "chauffeur" | "self-drive" =
   const t = TIER_DEFAULTS[v.tier];
   const chauffeur = service === "chauffeur";
   const path = vehiclePath(v.slug, !chauffeur);
-  const description = v.slug === FLAGSHIP_SLUG ? PHANTOM_DESCRIPTION
+  const description = v.slug === "maybach-v-class" ? MAYBACH_V_CLASS_DESCRIPTION : v.slug === FLAGSHIP_SLUG ? PHANTOM_DESCRIPTION
     : v.slug === "mercedes-maybach-s-class" && chauffeur ? MAYBACH_DESCRIPTION
     : chauffeur ? `${v.tagline} Book the ${v.name} with a private SVRM chauffeur in Cape Town — by the hour, the day or across your stay.`
     : `${v.tagline} Hire the ${v.name} as a self-drive rental in Cape Town, delivered to your door.`;
@@ -297,7 +297,7 @@ export function allListingPaths(): { path: string; title: string; description: s
   }).map((l) => ({
     path: l.path,
     title: `${l.name} ${l.service === "chauffeur" ? "with Chauffeur" : "Self-Drive Rental"} Cape Town | SVRM Group`,
-    description: `${l.name} ${l.service === "chauffeur" ? "with a private chauffeur" : "self-drive rental"} in Cape Town. ${l.passengers}. ${l.priceLabel}. Check availability on WhatsApp.`.slice(0, 300),
+    description: l.slug === "maybach-v-class" ? MAYBACH_V_CLASS_DESCRIPTION : `${l.name} ${l.service === "chauffeur" ? "with a private chauffeur" : "self-drive rental"} in Cape Town. ${l.passengers}. ${l.priceLabel}. Check availability on WhatsApp.`.slice(0, 300),
     heading: `${l.name} — ${l.serviceLabel}, Cape Town`,
     summary: `${l.description} ${l.whyTitle} ${l.why} Suits: ${l.suits}`,
     image: shareImage(l.photos),

@@ -34,7 +34,7 @@ function EnquiryFormBody({ listing, category, vehicleOptions, idPrefix }: Props 
   // A second listing must never inherit the first one's selections.
   useEffect(() => { setInput({ guests: 2, direction: "arrival", occasion: listing.detail }); setErrors({}); setFailed(false); }, [listing.id, listing.detail]);
   const today = todayIso();
-  const check = useMemo(() => validateEnquiry(listing.kind, input, today), [listing.kind, input, today]);
+  const check = useMemo(() => validateEnquiry(listing.kind, input, today, listing.maxPassengers), [listing.kind, listing.maxPassengers, input, today]);
   const message = buildEnquiryMessage(listing, input);
   const set = (k: keyof EnquiryInput) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setInput((p) => ({ ...p, [k]: e.target.type === "number" ? (e.target.value === "" ? undefined : Number(e.target.value)) : e.target.value }));
@@ -90,7 +90,7 @@ function EnquiryFormBody({ listing, category, vehicleOptions, idPrefix }: Props 
       {check.sameDay && <p className="text-xs text-gold">Same-day request — we'll do our best; WhatsApp is the fastest way to confirm.</p>}
       <div className={`grid gap-3 ${f.children ? "grid-cols-2" : "grid-cols-1"}`}>
         <Field id={id("guests")} label={guestLabel} error={errors.guests}>
-          <Input id={id("guests")} type="number" min={1} max={500} inputMode="numeric" value={input.guests ?? ""} onChange={set("guests")} />
+          <Input id={id("guests")} type="number" min={1} max={listing.maxPassengers ?? 500} inputMode="numeric" value={input.guests ?? ""} onChange={set("guests")} />
         </Field>
         {f.children && (
           <Field id={id("kids")} label="Children (optional)">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TRANSFER_VEHICLES, emptyTrip, recommendVehicles, transferMessage, vehicleFit, approvedFare, type TransferTrip } from "./airportTransfer";
+import { TRANSFER_VEHICLES, emptyTrip, recommendVehicles, transferMessage, vehicleFit, approvedFare, canSelectVehicle, updateTrip, getTrip, type TransferTrip } from "./airportTransfer";
 
 const trip = (p: Partial<TransferTrip>): TransferTrip => ({ ...emptyTrip(), place: "The Silo Hotel", date: "2026-12-12", time: "14:30", ...p });
 const v = (slug: string) => TRANSFER_VEHICLES.find((x) => x.slug === slug)!;
@@ -50,6 +50,17 @@ describe("vehicle fit", () => {
     expect(v("maybach-v-class").maxPassengers).toBe(4);
     expect(vehicleFit(v("maybach-v-class"), trip({ adults: 4 }))).toBe("ask");
     expect(vehicleFit(v("maybach-v-class"), trip({ adults: 5 }))).toBe("too-small");
+  });
+  it.each([5, 6])("blocks a manual Maybach V-Class choice for %i passengers", (adults) => {
+    expect(canSelectVehicle("maybach-v-class", trip({ adults }))).toBe(false);
+    updateTrip({ ...trip({ adults }), vehicle: "maybach-v-class" });
+    expect(getTrip().vehicle).toBe("");
+  });
+  it("allows four passengers but clears the Maybach after adding a child", () => {
+    updateTrip(trip({ adults: 4, vehicle: "maybach-v-class" }));
+    expect(getTrip().vehicle).toBe("maybach-v-class");
+    updateTrip({ children: 1 });
+    expect(getTrip().vehicle).toBe("");
   });
   it("no fare without an approved airport rate", () => {
     expect(approvedFare(v("mercedes-v-class"), "The Silo Hotel")).toBeNull();

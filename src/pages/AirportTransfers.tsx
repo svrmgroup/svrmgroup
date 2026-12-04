@@ -18,7 +18,7 @@ import { VehicleImage } from "@/components/svrm/airport/CabinPanel";
 import TimeSelect from "@/components/svrm/airport/TimeSelect";
 import {
   AIRPORTS, airportName, SPECIAL_ITEMS, TRANSFER_VEHICLES, approvedFare, passengersOf, recommendVehicles, transferMessage,
-  transferWhatsAppHref, updateTrip, useTrip, vehicleLabel,
+  transferWhatsAppHref, updateTrip, useTrip, vehicleLabel, canSelectVehicle,
 } from "@/lib/airportTransfer";
 import { formatEnquiryDate } from "@/lib/listingEnquiry";
 import AddressField from "@/components/svrm/airport/AddressField";
@@ -85,10 +85,14 @@ const AirportTransfers = () => {
     setMissing(false);
     goTo("vehicle");
   };
-  const choose = (slug: string) => { updateTrip({ vehicle: slug }); goTo("review"); };
+  const choose = (slug: string) => {
+    if (!canSelectVehicle(slug, trip)) { toast.error("This vehicle cannot carry your passenger count. Please choose a larger vehicle."); return; }
+    updateTrip({ vehicle: slug }); goTo("review");
+  };
 
   const submitEnquiry = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!trip.vehicle || !canSelectVehicle(trip.vehicle, trip)) { toast.error("Please choose a suitable vehicle first."); goTo("vehicle"); return; }
     if (!name.trim() || !requiredPhone.safeParse(phone).success || !optionalEmail.safeParse(email).success) {
       toast.error(PHONE_REQUIRED_MSG);
       return;
@@ -121,7 +125,7 @@ const AirportTransfers = () => {
   const jumpTo = (k: string) => {
     if (done || k === step) return;
     if (k !== "journey" && !journeyReady) { setMissing(true); toast.error("Please add the address, date and time."); goTo("journey"); return; }
-    if (k === "review" && !trip.vehicle) { toast.error("Please choose a vehicle first."); goTo("vehicle"); return; }
+    if (k === "review" && (!trip.vehicle || !canSelectVehicle(trip.vehicle, trip))) { toast.error("Please choose a vehicle first."); goTo("vehicle"); return; }
     goTo(k);
   };
 
@@ -308,11 +312,11 @@ const AirportTransfers = () => {
             </div>
             <div className="card-luxury p-5 sm:p-6 space-y-3">
               <p className="eyebrow">Have a specific car in mind?</p>
-              <p className="text-sm text-muted-foreground">Choose any vehicle from the SVRM fleet and we'll confirm it for your transfer.</p>
+              <p className="text-sm text-muted-foreground">Choose a vehicle with enough passenger seats and we'll confirm availability for your transfer. The Maybach V-Class seats a maximum of 4 passengers in the rear lounge.</p>
               <select aria-label="Any vehicle from the fleet" value={fleet.some((f) => f.slug === trip.vehicle) && !ranked.some((r) => r.vehicle.slug === trip.vehicle) ? trip.vehicle : ""}
                 onChange={(e) => e.target.value && choose(e.target.value)} className={inputCls}>
                 <option value="">Choose any vehicle from our fleet</option>
-                {fleet.map((f) => <option key={f.slug} value={f.slug}>{f.name}</option>)}
+                {fleet.map((f) => <option key={f.slug} value={f.slug} disabled={!canSelectVehicle(f.slug, trip)}>{f.name}{!canSelectVehicle(f.slug, trip) ? " — too few passenger seats" : f.slug === "maybach-v-class" ? " — up to 4 passengers" : ""}</option>)}
               </select>
             </div>
             <button type="button" onClick={() => choose("svrm")} className={cn("w-full border px-6 py-5 uppercase tracking-[0.22em] text-xs", trip.vehicle === "svrm" ? "border-gold text-gold" : "border-border/60 hover:border-gold")}>

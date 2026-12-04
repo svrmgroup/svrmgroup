@@ -83,3 +83,7 @@
 - [x] Six AI-search FAQ answers; admin noindex; static per-route HTML; sitemap test.
 - [x] Implementation report in marketing documents.
 - [ ] Publish, Search Console re-inspection, Business Profile and Bing setup (needs you).
+
+# Maybach V-Class four-passenger limit
+- [x] Block oversized manual transfer choices and listing enquiries, including changed passenger counts.
+- [x] Refresh Maybach search descriptions, service data and keywords; regenerate static summaries and verify.

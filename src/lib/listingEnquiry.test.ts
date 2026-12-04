@@ -4,6 +4,12 @@ import { buildEnquiryMessage, enquiryWhatsAppUrl, formatEnquiryDate, validateEnq
 const vClass = { id: "vehicle:maybach-v-class", name: "Maybach V-Class", kind: "chauffeur" as const, url: "https://svrm.group/chauffeur/maybach-v-class" };
 
 describe("listing enquiries", () => {
+  it.each([5, 6])("rejects %i passengers in a four-passenger listing", (guests) => {
+    expect(validateEnquiry("chauffeur", { flexible: true, guests }, "2026-12-04", 4).errors.guests).toBeDefined();
+  });
+  it("accepts four passengers in a four-passenger listing", () => {
+    expect(validateEnquiry("chauffeur", { flexible: true, guests: 4 }, "2026-12-04", 4).errors).toEqual({});
+  });
   it("formats dates the same for UK and US guests", () => {
     expect(formatEnquiryDate("2026-12-12")).toBe("12 December 2026");
   });
