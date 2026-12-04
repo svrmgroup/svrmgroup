@@ -46,6 +46,11 @@ describe("vehicle fit", () => {
   it("V-Class seats up to 6", () => {
     expect(vehicleFit(v("mercedes-v-class"), trip({ adults: 7 }))).toBe("too-small");
   });
+  it("Maybach V-Class rear lounge seats up to 4", () => {
+    expect(v("maybach-v-class").maxPassengers).toBe(4);
+    expect(vehicleFit(v("maybach-v-class"), trip({ adults: 4 }))).toBe("ask");
+    expect(vehicleFit(v("maybach-v-class"), trip({ adults: 5 }))).toBe("too-small");
+  });
   it("no fare without an approved airport rate", () => {
     expect(approvedFare(v("mercedes-v-class"), "The Silo Hotel")).toBeNull();
   });

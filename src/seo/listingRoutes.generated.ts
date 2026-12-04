@@ -20,9 +20,9 @@ export const LISTING_ROUTES: { path: string; title: string; description: string;
  {
   "path": "/chauffeur/maybach-v-class",
   "title": "Maybach V-Class with Chauffeur Cape Town | SVRM Group",
-  "description": "Maybach V-Class with a private chauffeur in Cape Town. Up to 6 passengers. From R20,000 / day. Check availability on WhatsApp.",
+  "description": "Maybach V-Class with a private chauffeur in Cape Town. Up to 4 passengers. From R20,000 / day. Check availability on WhatsApp.",
   "heading": "Maybach V-Class — With private chauffeur, Cape Town",
-  "summary": "Your private lounge across Cape Town — unwind in reclining massage seats, enjoy onboard TV and travel in quilted-leather comfort with your own chauffeur. Book the Maybach V-Class with a private SVRM chauffeur in Cape Town — by the hour, the day or across your stay. Why choose the Maybach V-Class? It turns travel time into lounge time: families and small groups sit facing each other in reclining massage seats, with space for luggage and an onboard screen for longer drives. Suits: Families, small groups, airport arrivals with luggage and full-day Peninsula or Winelands touring.",
+  "summary": "Your private lounge across Cape Town — unwind in reclining massage seats, enjoy onboard TV and travel in quilted-leather comfort with your own chauffeur. Book the Maybach V-Class with a private SVRM chauffeur in Cape Town — by the hour, the day or across your stay. Why choose the Maybach V-Class? It turns travel time into lounge time: up to four guests ride in the rear lounge, reclining in massage seats with an onboard screen for longer drives and room for luggage behind them. Suits: Couples, families and small parties of up to four, airport arrivals with luggage and full-day Peninsula or Winelands touring.",
   "image": "https://svrm.group/__l5e/assets-v1/1b8db3c8-1a24-464a-bd9c-03cd0b8ff540/maybach-vclass-exterior.webp"
  },
  {

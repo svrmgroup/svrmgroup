@@ -34,10 +34,10 @@ const RENTALS: RelatedLink = { label: "Self-drive rentals", to: "/rentals" };
 
 const FACTS: Record<string, VehicleFacts> = {
   "maybach-v-class": {
-    passengers: "Up to 6 passengers", luggage: "Room for several large suitcases — tell us your bags and we'll confirm",
+    passengers: "Up to 4 passengers", luggage: "Room for several large suitcases — tell us your bags and we'll confirm",
     features: ["Reclining massage seats", "Onboard TV", "Quilted leather cabin", "Private chauffeur"],
-    why: "It turns travel time into lounge time: families and small groups sit facing each other in reclining massage seats, with space for luggage and an onboard screen for longer drives.",
-    suits: "Families, small groups, airport arrivals with luggage and full-day Peninsula or Winelands touring.",
+    why: "It turns travel time into lounge time: up to four guests ride in the rear lounge, reclining in massage seats with an onboard screen for longer drives and room for luggage behind them.",
+    suits: "Couples, families and small parties of up to four, airport arrivals with luggage and full-day Peninsula or Winelands touring.",
     related: [PENINSULA, AIRPORT, { label: "Mercedes V-Class", to: "/chauffeur/mercedes-v-class" }],
   },
   "mercedes-maybach-s-class": {

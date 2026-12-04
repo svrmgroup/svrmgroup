@@ -1469,7 +1469,7 @@ export const posts: BlogPost[] = [
       {
         heading: "Space for the whole party",
         body:
-          "Unlike a sedan, the V-Class carries a small group and their luggage in one vehicle, so nobody is split across cars. It suits couples who want room to stretch out, families, wedding parties, golf days and corporate teams moving together.",
+          "Unlike a sedan, the Maybach V-Class carries up to four guests and their luggage in one vehicle, so nobody is split across cars. The rear lounge is laid out for four to stretch out properly — it suits couples who want room, small families and friends travelling together.",
       },
       {
         heading: "Where guests use it",

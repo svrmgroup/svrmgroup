@@ -114,7 +114,7 @@ export const TRANSFER_VEHICLES: TransferVehicle[] = [
       { label: "Rear row", seats: ["passenger", "passenger"], facing: "forward", slot: "row-3" },
     ],
   },
-  { slug: "maybach-v-class", model: "Mercedes-Maybach V-Class (converted lounge)", description: "Private lounge with reclining massage seats.", premium: true, maxPassengers: null, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
+  { slug: "maybach-v-class", model: "Mercedes-Maybach V-Class (converted lounge)", description: "Private rear lounge with reclining massage seats for four guests.", premium: true, maxPassengers: 4, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
   { slug: "hyundai-staria", model: "Hyundai Staria", description: "Modern, comfortable minivan with ample space.", maxPassengers: 9, maxLarge: 8, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
   { slug: "sprinter-16", model: "Mercedes-Benz Sprinter (16-seater)", description: "Spacious executive coach with comfortable seating.", maxPassengers: 16, maxLarge: 16, verifiedLoads: [], fares: {}, hasSlidingDoor: true },
 ];
