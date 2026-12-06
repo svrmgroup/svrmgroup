@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { ArrowRight, ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
 import StaffAssigner, { type PendingAssignment } from "@/components/svrm/StaffAssigner";
 import AdminModal from "@/components/admin/AdminModal";
-import { isUpcomingWork, workBookingDateKeys } from "@/lib/adminCalendar";
+import { isUpcomingPaidWork, paidBookingDateKeys } from "@/lib/adminCalendar";
 import type { LineItem } from "@/lib/confirmationMessage";
 
 interface Event {
@@ -99,6 +99,7 @@ const AdminCalendar = () => {
       supabase.from("manual_bookings")
         .select("id, booking_code, client_name, client_email, client_phone, line_items, currency, subtotal, amount_paid, balance_due, start_date, end_date, status, notes")
         .not("start_date", "is", null)
+        .gt("amount_paid", 0)
         .order("start_date", { ascending: true }),
     ]);
     setRentals(r || []);
@@ -132,16 +133,15 @@ const AdminCalendar = () => {
         });
       }
     });
-    workBookings.filter((b) => isUpcomingWork(b, fmt(today))).forEach((b) => {
-      workBookingDateKeys(b).forEach((date) => {
-        const paymentLabel = Number(b.amount_paid) > 0 ? "Paid" : "Unpaid";
+    workBookings.filter((b) => isUpcomingPaidWork(b, fmt(today))).forEach((b) => {
+      paidBookingDateKeys(b).forEach((date) => {
         evs.push({
           date,
-          label: `${paymentLabel} · ${workSummary(b)} — ${b.client_name}`,
+          label: `Paid · ${workSummary(b)} — ${b.client_name}`,
           kind: "work",
           id: `work-${b.id}-${date}`,
           workBookingId: b.id,
-          detail: `${paymentLabel} ${money(b.currency, b.amount_paid)} · Outstanding ${money(b.currency, b.balance_due)} · ${workSummary(b)} — ${b.client_name}`,
+          detail: `Paid ${money(b.currency, b.amount_paid)} · Outstanding ${money(b.currency, b.balance_due)} · ${workSummary(b)} — ${b.client_name}`,
         });
       });
     });
@@ -260,7 +260,7 @@ const AdminCalendar = () => {
 
   const upcomingWork = useMemo(
     () => workBookings
-      .filter((b) => isUpcomingWork(b, fmt(today)))
+      .filter((b) => isUpcomingPaidWork(b, fmt(today)))
       .sort((a, b) => (a.start_date || "").localeCompare(b.start_date || "")),
     [workBookings, today]
   );
@@ -344,7 +344,7 @@ const AdminCalendar = () => {
       </div>
 
       <div className="mt-6 flex gap-4 flex-wrap text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-        <span className="flex items-center gap-2"><span className="w-3 h-3 border border-primary/40 bg-primary/30" /> Upcoming work (paid or unpaid)</span>
+        <span className="flex items-center gap-2"><span className="w-3 h-3 border border-primary/40 bg-primary/30" /> Upcoming paid work</span>
         <span className="flex items-center gap-2"><span className="w-3 h-3 bg-gold/50" /> Manual booking</span>
         <span className="flex items-center gap-2"><span className="w-3 h-3 bg-green-500/40" /> Rental pickup</span>
         <span className="flex items-center gap-2"><span className="w-3 h-3 bg-blue-500/40" /> Rental return</span>
@@ -355,13 +355,13 @@ const AdminCalendar = () => {
         <div className="flex items-baseline justify-between mb-4">
           <div>
             <p className="eyebrow">Don't miss a job</p>
-            <h2 className="font-serif text-2xl mt-2">All upcoming work</h2>
+            <h2 className="font-serif text-2xl mt-2">Upcoming paid work</h2>
           </div>
           <p className="text-xs text-muted-foreground">{upcomingWork.length} booking{upcomingWork.length === 1 ? "" : "s"}</p>
         </div>
         {upcomingWork.length === 0 ? (
           <div className="border border-border/40 p-8 text-center text-sm text-muted-foreground">
-            No upcoming or underway bookings.
+            No upcoming paid work.
           </div>
         ) : (
           <div className="border border-border/40 bg-surface-raised divide-y divide-border/40">
@@ -376,9 +376,7 @@ const AdminCalendar = () => {
                   <p className="text-xs text-muted-foreground truncate">{b.booking_code} · {b.client_name}</p>
                 </div>
                 <div className="text-left sm:text-right shrink-0">
-                  <p className={`text-xs ${Number(b.amount_paid) > 0 ? "text-gold" : "text-muted-foreground"}`}>
-                    {Number(b.amount_paid) > 0 ? `Paid ${money(b.currency, b.amount_paid)}` : "Unpaid"}
-                  </p>
+                  <p className="text-xs text-gold">Paid {money(b.currency, b.amount_paid)}</p>
                   <p className="text-[10px] text-muted-foreground mt-1">Outstanding {money(b.currency, b.balance_due)}</p>
                 </div>
                 <ArrowRight className="hidden sm:block h-4 w-4 text-muted-foreground shrink-0" />
