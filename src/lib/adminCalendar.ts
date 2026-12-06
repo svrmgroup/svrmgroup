@@ -1,19 +1,18 @@
-export interface PaidCalendarBooking {
+export interface CalendarWorkBooking {
   start_date: string | null;
   end_date: string | null;
-  amount_paid: number | string;
   status: string;
 }
 
-/** Upcoming paid work includes jobs already underway, but excludes finished and cancelled work. */
-export function isUpcomingPaidWork(booking: PaidCalendarBooking, today: string): boolean {
-  if (!booking.start_date || Number(booking.amount_paid) <= 0) return false;
+/** Upcoming work includes jobs already underway, but excludes finished and cancelled work. */
+export function isUpcomingWork(booking: CalendarWorkBooking, today: string): boolean {
+  if (!booking.start_date) return false;
   if (booking.status === "cancelled" || booking.status === "completed") return false;
   return (booking.end_date || booking.start_date) >= today;
 }
 
 /** Local-date keys for every day a booking is scheduled, inclusive of its start and end. */
-export function paidBookingDateKeys(booking: Pick<PaidCalendarBooking, "start_date" | "end_date">): string[] {
+export function workBookingDateKeys(booking: Pick<CalendarWorkBooking, "start_date" | "end_date">): string[] {
   if (!booking.start_date) return [];
   const endDate = booking.end_date || booking.start_date;
   if (endDate < booking.start_date) return [];

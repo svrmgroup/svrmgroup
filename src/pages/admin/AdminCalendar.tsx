@@ -5,16 +5,16 @@ import { toast } from "sonner";
 import { ArrowRight, ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
 import StaffAssigner, { type PendingAssignment } from "@/components/svrm/StaffAssigner";
 import AdminModal from "@/components/admin/AdminModal";
-import { isUpcomingPaidWork, paidBookingDateKeys } from "@/lib/adminCalendar";
+import { isUpcomingWork, workBookingDateKeys } from "@/lib/adminCalendar";
 import type { LineItem } from "@/lib/confirmationMessage";
 
 interface Event {
   date: string;
   label: string;
-  kind: "pickup" | "return" | "enquiry" | "manual" | "paid";
+  kind: "pickup" | "return" | "enquiry" | "manual" | "work";
   id: string;
   bookingId?: string;
-  paidBookingId?: string;
+  workBookingId?: string;
   detail?: string;
 }
 
@@ -31,7 +31,7 @@ interface AdminBooking {
   status: string;
 }
 
-interface PaidBooking {
+interface WorkBooking {
   id: string;
   booking_code: string;
   client_name: string;
@@ -54,7 +54,7 @@ const money = (currency: string, amount: number) =>
 const displayDate = (date: string | null) =>
   date ? new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—";
 
-const workSummary = (booking: PaidBooking) =>
+const workSummary = (booking: WorkBooking) =>
   booking.line_items?.map((item) => item.label).filter(Boolean).join(", ") || "Booking details";
 
 const CATEGORIES = ["rental", "stay", "tour", "yacht", "aviation", "other"] as const;
@@ -73,8 +73,8 @@ const AdminCalendar = () => {
   const [rentals, setRentals] = useState<any[]>([]);
   const [enquiries, setEnquiries] = useState<any[]>([]);
   const [bookings, setBookings] = useState<AdminBooking[]>([]);
-  const [paidBookings, setPaidBookings] = useState<PaidBooking[]>([]);
-  const [selectedPaidBooking, setSelectedPaidBooking] = useState<PaidBooking | null>(null);
+  const [workBookings, setWorkBookings] = useState<WorkBooking[]>([]);
+  const [selectedWorkBooking, setSelectedWorkBooking] = useState<WorkBooking | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<AdminBooking | null>(null);
   const [form, setForm] = useState({
@@ -92,21 +92,20 @@ const AdminCalendar = () => {
   const [pendingStaff, setPendingStaff] = useState<PendingAssignment[]>([]);
 
   const load = async () => {
-    const [{ data: r }, { data: e }, { data: b }, { data: paid, error: paidError }] = await Promise.all([
+    const [{ data: r }, { data: e }, { data: b }, { data: work, error: workError }] = await Promise.all([
       supabase.from("rental_requests").select("id, vehicle_name, pickup_date, return_date, name"),
       supabase.from("enquiries").select("id, subject, booking_date, name").not("booking_date", "is", null),
       supabase.from("admin_bookings").select("*").order("start_date", { ascending: true }),
       supabase.from("manual_bookings")
         .select("id, booking_code, client_name, client_email, client_phone, line_items, currency, subtotal, amount_paid, balance_due, start_date, end_date, status, notes")
-        .gt("amount_paid", 0)
         .not("start_date", "is", null)
         .order("start_date", { ascending: true }),
     ]);
     setRentals(r || []);
     setEnquiries(e || []);
     setBookings((b as AdminBooking[]) || []);
-    setPaidBookings((paid as unknown as PaidBooking[]) || []);
-    if (paidError) toast.error(`Could not load paid bookings: ${paidError.message}`);
+    setWorkBookings((work as unknown as WorkBooking[]) || []);
+    if (workError) toast.error(`Could not load upcoming work: ${workError.message}`);
   };
 
   useEffect(() => { load(); }, []);
@@ -133,20 +132,21 @@ const AdminCalendar = () => {
         });
       }
     });
-    paidBookings.filter((b) => isUpcomingPaidWork(b, fmt(today))).forEach((b) => {
-      paidBookingDateKeys(b).forEach((date) => {
+    workBookings.filter((b) => isUpcomingWork(b, fmt(today))).forEach((b) => {
+      workBookingDateKeys(b).forEach((date) => {
+        const paymentLabel = Number(b.amount_paid) > 0 ? "Paid" : "Unpaid";
         evs.push({
           date,
-          label: `Paid · ${workSummary(b)} — ${b.client_name}`,
-          kind: "paid",
-          id: `paid-${b.id}-${date}`,
-          paidBookingId: b.id,
-          detail: `Paid ${money(b.currency, b.amount_paid)} · Outstanding ${money(b.currency, b.balance_due)} · ${workSummary(b)} — ${b.client_name}`,
+          label: `${paymentLabel} · ${workSummary(b)} — ${b.client_name}`,
+          kind: "work",
+          id: `work-${b.id}-${date}`,
+          workBookingId: b.id,
+          detail: `${paymentLabel} ${money(b.currency, b.amount_paid)} · Outstanding ${money(b.currency, b.balance_due)} · ${workSummary(b)} — ${b.client_name}`,
         });
       });
     });
     return evs;
-  }, [rentals, enquiries, bookings, paidBookings, today]);
+  }, [rentals, enquiries, bookings, workBookings, today]);
 
   const days = useMemo(() => {
     const first = new Date(month);
@@ -258,11 +258,11 @@ const AdminCalendar = () => {
     [bookings]
   );
 
-  const upcomingPaid = useMemo(
-    () => paidBookings
-      .filter((b) => isUpcomingPaidWork(b, fmt(today)))
+  const upcomingWork = useMemo(
+    () => workBookings
+      .filter((b) => isUpcomingWork(b, fmt(today)))
       .sort((a, b) => (a.start_date || "").localeCompare(b.start_date || "")),
-    [paidBookings, today]
+    [workBookings, today]
   );
 
   return (
@@ -312,21 +312,21 @@ const AdminCalendar = () => {
                   <button
                     key={e.id}
                     onClick={(ev) => {
-                      if (e.bookingId || e.paidBookingId) ev.stopPropagation();
+                      if (e.bookingId || e.workBookingId) ev.stopPropagation();
                       if (e.bookingId) {
                         const b = bookings.find((x) => x.id === e.bookingId);
                         if (b) openEdit(b);
                       }
-                      if (e.paidBookingId) {
-                        const b = paidBookings.find((x) => x.id === e.paidBookingId);
-                        if (b) setSelectedPaidBooking(b);
+                      if (e.workBookingId) {
+                        const b = workBookings.find((x) => x.id === e.workBookingId);
+                        if (b) setSelectedWorkBooking(b);
                       }
                     }}
                     className={`block w-full text-left text-[10px] px-1.5 py-1 truncate ${
                       e.kind === "pickup" ? "bg-green-500/15 text-green-300" :
                       e.kind === "return" ? "bg-blue-500/15 text-blue-300" :
                       e.kind === "manual" ? "bg-gold/20 text-gold hover:bg-gold/30" :
-                      e.kind === "paid" ? "border border-primary/40 bg-primary/15 text-gold hover:bg-primary/25" :
+                      e.kind === "work" ? "border border-primary/40 bg-primary/15 text-gold hover:bg-primary/25" :
                       "bg-primary/20 text-gold"
                     }`}
                     title={e.detail || e.label}
@@ -344,7 +344,7 @@ const AdminCalendar = () => {
       </div>
 
       <div className="mt-6 flex gap-4 flex-wrap text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-        <span className="flex items-center gap-2"><span className="w-3 h-3 border border-primary/40 bg-primary/30" /> Paid upcoming work</span>
+        <span className="flex items-center gap-2"><span className="w-3 h-3 border border-primary/40 bg-primary/30" /> Upcoming work (paid or unpaid)</span>
         <span className="flex items-center gap-2"><span className="w-3 h-3 bg-gold/50" /> Manual booking</span>
         <span className="flex items-center gap-2"><span className="w-3 h-3 bg-green-500/40" /> Rental pickup</span>
         <span className="flex items-center gap-2"><span className="w-3 h-3 bg-blue-500/40" /> Rental return</span>
@@ -354,19 +354,19 @@ const AdminCalendar = () => {
       <div className="mt-12">
         <div className="flex items-baseline justify-between mb-4">
           <div>
-            <p className="eyebrow">Paid work</p>
-            <h2 className="font-serif text-2xl mt-2">Upcoming paid work</h2>
+            <p className="eyebrow">Don't miss a job</p>
+            <h2 className="font-serif text-2xl mt-2">All upcoming work</h2>
           </div>
-          <p className="text-xs text-muted-foreground">{upcomingPaid.length} booking{upcomingPaid.length === 1 ? "" : "s"}</p>
+          <p className="text-xs text-muted-foreground">{upcomingWork.length} booking{upcomingWork.length === 1 ? "" : "s"}</p>
         </div>
-        {upcomingPaid.length === 0 ? (
+        {upcomingWork.length === 0 ? (
           <div className="border border-border/40 p-8 text-center text-sm text-muted-foreground">
-            No upcoming or underway bookings with a payment recorded.
+            No upcoming or underway bookings.
           </div>
         ) : (
           <div className="border border-border/40 bg-surface-raised divide-y divide-border/40">
-            {upcomingPaid.map((b) => (
-              <button key={b.id} onClick={() => setSelectedPaidBooking(b)} className="w-full text-left p-4 flex flex-col sm:flex-row sm:items-center gap-3 hover:bg-primary/5 transition-colors">
+            {upcomingWork.map((b) => (
+              <button key={b.id} onClick={() => setSelectedWorkBooking(b)} className="w-full text-left p-4 flex flex-col sm:flex-row sm:items-center gap-3 hover:bg-primary/5 transition-colors">
                 <div className="sm:w-36 shrink-0">
                   <p className="text-xs text-gold">{displayDate(b.start_date)}</p>
                   <p className="text-[10px] text-muted-foreground mt-1">to {displayDate(b.end_date || b.start_date)}</p>
@@ -376,7 +376,9 @@ const AdminCalendar = () => {
                   <p className="text-xs text-muted-foreground truncate">{b.booking_code} · {b.client_name}</p>
                 </div>
                 <div className="text-left sm:text-right shrink-0">
-                  <p className="text-xs text-gold">Paid {money(b.currency, b.amount_paid)}</p>
+                  <p className={`text-xs ${Number(b.amount_paid) > 0 ? "text-gold" : "text-muted-foreground"}`}>
+                    {Number(b.amount_paid) > 0 ? `Paid ${money(b.currency, b.amount_paid)}` : "Unpaid"}
+                  </p>
                   <p className="text-[10px] text-muted-foreground mt-1">Outstanding {money(b.currency, b.balance_due)}</p>
                 </div>
                 <ArrowRight className="hidden sm:block h-4 w-4 text-muted-foreground shrink-0" />
@@ -420,63 +422,63 @@ const AdminCalendar = () => {
       </div>
 
       <AdminModal
-        open={selectedPaidBooking !== null}
-        onClose={() => setSelectedPaidBooking(null)}
-        title={selectedPaidBooking ? (
+        open={selectedWorkBooking !== null}
+        onClose={() => setSelectedWorkBooking(null)}
+        title={selectedWorkBooking ? (
           <div>
-            <p className="eyebrow">Paid upcoming work</p>
-            <span className="font-serif text-2xl mt-1 block">{selectedPaidBooking.booking_code}</span>
+            <p className="eyebrow">Upcoming work</p>
+            <span className="font-serif text-2xl mt-1 block">{selectedWorkBooking.booking_code}</span>
           </div>
-        ) : "Paid booking"}
+        ) : "Booking"}
         maxWidth="2xl"
-        footer={selectedPaidBooking ? (
+        footer={selectedWorkBooking ? (
           <Link
-            to={`/admin/manual?open=${selectedPaidBooking.id}`}
-            onClick={() => setSelectedPaidBooking(null)}
+            to={`/admin/manual?open=${selectedWorkBooking.id}`}
+            onClick={() => setSelectedWorkBooking(null)}
             className="flex items-center gap-2 px-5 py-3 bg-primary text-primary-foreground text-xs uppercase tracking-[0.2em] hover:bg-primary-glow transition-colors"
           >
             Open full booking <ArrowRight className="h-4 w-4" />
           </Link>
         ) : undefined}
       >
-        {selectedPaidBooking && (
+        {selectedWorkBooking && (
           <div className="p-6 md:p-8 space-y-6">
             <div>
-              <p className="font-serif text-2xl">{selectedPaidBooking.client_name}</p>
+              <p className="font-serif text-2xl">{selectedWorkBooking.client_name}</p>
               <p className="text-sm text-muted-foreground mt-1">
-                {displayDate(selectedPaidBooking.start_date)} → {displayDate(selectedPaidBooking.end_date || selectedPaidBooking.start_date)}
-                <span className="ml-2 uppercase tracking-[0.16em] text-[10px] text-gold">{selectedPaidBooking.status.replace(/_/g, " ")}</span>
+                {displayDate(selectedWorkBooking.start_date)} → {displayDate(selectedWorkBooking.end_date || selectedWorkBooking.start_date)}
+                <span className="ml-2 uppercase tracking-[0.16em] text-[10px] text-gold">{selectedWorkBooking.status.replace(/_/g, " ")}</span>
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="border border-border/40 p-4">
                 <p className="text-[9px] uppercase tracking-[0.2em] text-muted-foreground">Booking total</p>
-                <p className="font-serif text-lg mt-2">{money(selectedPaidBooking.currency, selectedPaidBooking.subtotal)}</p>
+                <p className="font-serif text-lg mt-2">{money(selectedWorkBooking.currency, selectedWorkBooking.subtotal)}</p>
               </div>
               <div className="border border-primary/40 bg-primary/10 p-4">
                 <p className="text-[9px] uppercase tracking-[0.2em] text-muted-foreground">Amount paid</p>
-                <p className="font-serif text-lg mt-2 text-gold">{money(selectedPaidBooking.currency, selectedPaidBooking.amount_paid)}</p>
+                <p className="font-serif text-lg mt-2 text-gold">{money(selectedWorkBooking.currency, selectedWorkBooking.amount_paid)}</p>
               </div>
               <div className="border border-border/40 p-4">
                 <p className="text-[9px] uppercase tracking-[0.2em] text-muted-foreground">Outstanding</p>
-                <p className="font-serif text-lg mt-2">{money(selectedPaidBooking.currency, selectedPaidBooking.balance_due)}</p>
+                <p className="font-serif text-lg mt-2">{money(selectedWorkBooking.currency, selectedWorkBooking.balance_due)}</p>
               </div>
             </div>
 
             <div>
               <p className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground mb-3">Work booked</p>
               <div className="border border-border/40 divide-y divide-border/40">
-                {(selectedPaidBooking.line_items || []).map((item, index) => (
+                {(selectedWorkBooking.line_items || []).map((item, index) => (
                   <div key={`${item.label}-${index}`} className="p-4 flex items-start justify-between gap-4">
                     <div>
                       <p className="text-sm">{item.label}</p>
                       {item.qty && <p className="text-xs text-muted-foreground mt-1">{item.qty} {item.unit || "item"}{item.qty > 1 && !item.unit?.endsWith("s") ? "s" : ""}</p>}
                     </div>
-                    <p className="text-sm text-gold whitespace-nowrap">{money(selectedPaidBooking.currency, item.amount)}</p>
+                    <p className="text-sm text-gold whitespace-nowrap">{money(selectedWorkBooking.currency, item.amount)}</p>
                   </div>
                 ))}
-                {(!selectedPaidBooking.line_items || selectedPaidBooking.line_items.length === 0) && (
+                {(!selectedWorkBooking.line_items || selectedWorkBooking.line_items.length === 0) && (
                   <p className="p-4 text-sm text-muted-foreground">No line items recorded.</p>
                 )}
               </div>
@@ -485,18 +487,18 @@ const AdminCalendar = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
                 <p className="text-[9px] uppercase tracking-[0.2em] text-muted-foreground mb-1">Email</p>
-                <p className="break-words">{selectedPaidBooking.client_email || "—"}</p>
+                <p className="break-words">{selectedWorkBooking.client_email || "—"}</p>
               </div>
               <div>
                 <p className="text-[9px] uppercase tracking-[0.2em] text-muted-foreground mb-1">Phone / WhatsApp</p>
-                <p>{selectedPaidBooking.client_phone || "—"}</p>
+                <p>{selectedWorkBooking.client_phone || "—"}</p>
               </div>
             </div>
 
-            {selectedPaidBooking.notes && (
+            {selectedWorkBooking.notes && (
               <div>
                 <p className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground mb-2">Internal notes</p>
-                <p className="text-sm whitespace-pre-wrap border border-border/40 p-4">{selectedPaidBooking.notes}</p>
+                <p className="text-sm whitespace-pre-wrap border border-border/40 p-4">{selectedWorkBooking.notes}</p>
               </div>
             )}
           </div>

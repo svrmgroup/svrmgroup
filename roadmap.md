@@ -88,7 +88,7 @@
 - [x] Block oversized manual transfer choices and listing enquiries, including changed passenger counts.
 - [x] Refresh Maybach search descriptions, service data and keywords; regenerate static summaries and verify.
 
-# Admin paid-work calendar
-- [x] Show upcoming and underway manual bookings with any payment on their scheduled dates.
-- [x] Make paid calendar entries and the upcoming-work list open full booking and payment details.
-- [x] Test payment/date eligibility and verify the signed-in admin flow on desktop and mobile.
+# Admin upcoming-work calendar
+- [x] Show every upcoming and underway manual booking on its scheduled dates, including unpaid work.
+- [x] Make calendar entries and the upcoming-work list open full booking and payment details.
+- [x] Test paid/unpaid date eligibility and verify the signed-in admin flow on desktop and mobile.
