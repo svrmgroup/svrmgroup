@@ -92,3 +92,5 @@
 - [x] Show upcoming and underway manual bookings with money paid on their scheduled dates; owner chose paid work only.
 - [x] Make calendar entries and the upcoming-work list open full booking and payment details.
 - [x] Test paid-only date eligibility and verify the signed-in admin flow on desktop and mobile.
+
+- [ ] Google Ads: promote multilingual guides (Dutch, French, Italian, any language on request) in the live campaign
