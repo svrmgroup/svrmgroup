@@ -109,11 +109,11 @@ const Concierge = () => {
     <main className="bg-background text-foreground min-h-screen">
       <Seo
         title="Luxury Concierge Cape Town | Plan Your Trip — SVRM Group"
-        description="Plan your Cape Town trip with SVRM's private concierge — villas, Rolls-Royce chauffeurs, private jets, yachts, tours and celebrations, tailored to your budget and occasion."
+        description="Plan your trip with SVRM's private concierge — villas, Rolls-Royce chauffeurs, private jets, yachts, tours and celebrations in Cape Town and anywhere you are going, tailored to your budget, occasion and the most unusual request."
         path="/concierge"
-        keywords="luxury concierge Cape Town, Cape Town concierge service, concierge services Cape Town, luxury travel concierge South Africa, Cape Town luxury trip planning, plan my Cape Town trip, bespoke Cape Town holiday, VIP travel Cape Town, Rolls-Royce chauffeur Cape Town, luxury villa Cape Town with chauffeur, helicopter charter Cape Town, birthday planner Cape Town, proposal planner Cape Town, wedding concierge Cape Town, luxury Winelands trip, Garden Route luxury trip, private concierge Cape Town, VIP concierge South Africa, Cape Town trip planner, bespoke travel Cape Town, luxury villa and chauffeur Cape Town, private jet Cape Town, yacht charter Cape Town, honeymoon planner Cape Town, anniversary planner Cape Town, private chef Cape Town, event concierge Cape Town"
+        keywords="luxury concierge Cape Town, Cape Town concierge service, concierge services Cape Town, luxury travel concierge South Africa, Cape Town luxury trip planning, plan my Cape Town trip, bespoke Cape Town holiday, VIP travel Cape Town, Rolls-Royce chauffeur Cape Town, luxury villa Cape Town with chauffeur, helicopter charter Cape Town, birthday planner Cape Town, proposal planner Cape Town, wedding concierge Cape Town, luxury Winelands trip, Garden Route luxury trip, private concierge Cape Town, VIP concierge South Africa, Cape Town trip planner, bespoke travel Cape Town, luxury villa and chauffeur Cape Town, private jet Cape Town, yacht charter Cape Town, honeymoon planner Cape Town, anniversary planner Cape Town, private chef Cape Town, event concierge Cape Town, worldwide luxury concierge, international trip planner, bespoke travel worldwide, unique experiences Cape Town, unusual request concierge, one off experiences Cape Town, global concierge service, plan a trip anywhere in the world"
         jsonLd={[
-          { "@context": "https://schema.org", "@type": "Service", serviceType: "Luxury Concierge", name: "SVRM Concierge — Plan Your Trip", provider: { "@type": "Organization", name: "SVRM Group", url: "https://svrm.group/" }, areaServed: [{ "@type": "City", name: "Cape Town" }, { "@type": "Country", name: "South Africa" }], url: "https://svrm.group/concierge", hasOfferCatalog: { "@type": "OfferCatalog", name: "SVRM Concierge services", itemListElement: CONCIERGE_SERVICES.filter((s) => s !== "Something else").map((name) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name } })) } },
+          { "@context": "https://schema.org", "@type": "Service", serviceType: "Luxury Concierge", name: "SVRM Concierge — Plan Your Trip", provider: { "@type": "Organization", name: "SVRM Group", url: "https://svrm.group/" }, areaServed: [{ "@type": "City", name: "Cape Town" }, { "@type": "Country", name: "South Africa" }, { "@type": "Place", name: "Worldwide" }], url: "https://svrm.group/concierge", hasOfferCatalog: { "@type": "OfferCatalog", name: "SVRM Concierge services", itemListElement: CONCIERGE_SERVICES.filter((s) => s !== "Something else").map((name) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name } })) } },
           { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: CONCIERGE_FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
           { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: "https://svrm.group/" }, { "@type": "ListItem", position: 2, name: "Concierge", item: "https://svrm.group/concierge" }] },
         ]}
@@ -132,7 +132,7 @@ const Concierge = () => {
           </h1>
           <div className="gold-divider w-16 mx-auto mt-8" />
           <p className="mt-8 text-muted-foreground max-w-xl mx-auto leading-relaxed">
-            Villas, chauffeurs, private jets, yachts and every detail in between. Tell us what you need — we take care of the rest.
+            Villas, chauffeurs, private jets, yachts and every detail in between — in Cape Town and anywhere you are going. Tell us what you need, however unusual — we take care of the rest.
           </p>
           <a href="#plan" className="inline-block mt-10 px-10 py-4 bg-primary text-primary-foreground text-xs uppercase tracking-[0.32em] font-medium hover:bg-primary-glow transition-colors duration-500 shadow-[var(--shadow-gold)]">
             Plan my trip
@@ -281,7 +281,7 @@ const Concierge = () => {
 
               <fieldset>
                 <legend className="font-serif text-2xl text-foreground">4. Tell us about your trip *</legend>
-                <textarea id="c-details" aria-label="Tell us about your trip" className={`${input} mt-4 resize-none min-h-[150px]`} placeholder="Where you'd like to stay, what you'd love to do, any special requests…" value={form.details} onChange={(e) => set("details", e.target.value)} maxLength={2000} />
+                <textarea id="c-details" aria-label="Tell us about your trip" className={`${input} mt-4 resize-none min-h-[150px]`} placeholder="Where you'd like to stay, what you'd love to do, and the most unusual request on your list…" value={form.details} onChange={(e) => set("details", e.target.value)} maxLength={2000} />
                 {err("details")}
               </fieldset>
 
