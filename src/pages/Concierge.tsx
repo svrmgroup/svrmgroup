@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { toast } from "sonner";
 import { Check } from "lucide-react";
@@ -13,9 +13,10 @@ import { emailOrNull } from "@/lib/contactValidation";
 import { newReference, trackingFields } from "@/lib/enquiryTracking";
 import { buildWhatsAppUrlRaw } from "@/lib/whatsapp";
 import {
-  CONCIERGE_BUDGETS, CONCIERGE_OCCASIONS, CONCIERGE_SERVICES,
-  conciergeSchema, conciergeSummary, conciergeWhatsAppText, type ConciergeRequest,
+  CONCIERGE_OCCASIONS, CONCIERGE_SERVICES, conciergeBudgetOptions,
+  createConciergeSchema, conciergeSummary, conciergeWhatsAppText, type ConciergeRequest,
 } from "@/lib/conciergeRequest";
+import { useCurrency } from "@/lib/currency";
 import phantom from "@/assets/vehicles/phantom-refreshed-4k.jpg.asset.json";
 import villa from "@/assets/stays/a-la-penthouse/05-living-sea.jpg.asset.json";
 import jet from "@/assets/aviation/jet-heavy.jpg";
@@ -47,6 +48,9 @@ const chip = (on: boolean) =>
 
 const Concierge = () => {
   const location = useLocation();
+  const { currency, format } = useCurrency();
+  const schema = useMemo(() => createConciergeSchema(currency), [currency]);
+  const budgetOptions = conciergeBudgetOptions(format);
   const [form, setForm] = useState<Form>(empty);
   const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -62,7 +66,7 @@ const Concierge = () => {
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const parsed = conciergeSchema.safeParse(form);
+    const parsed = schema.safeParse(form);
     if (!parsed.success) {
       const errs: Partial<Record<keyof Form, string>> = {};
       for (const i of parsed.error.issues) {
@@ -247,11 +251,11 @@ const Concierge = () => {
                       value={form.budget}
                       onChange={(e) => set("budget", e.target.value)}
                       maxLength={60}
-                      placeholder="Type your own — e.g. R120,000"
+                      placeholder={`Type your own — e.g. ${format(120000)}`}
                       autoComplete="off"
                     />
                     <div className="mt-3 flex flex-wrap gap-2">
-                      {CONCIERGE_BUDGETS.map((b) => (
+                      {budgetOptions.map((b) => (
                         <button key={b} type="button" aria-pressed={form.budget === b} onClick={() => set("budget", b)} className={chip(form.budget === b)}>
                           {b}
                         </button>

@@ -94,3 +94,6 @@
 - [x] Test paid-only date eligibility and verify the signed-in admin flow on desktop and mobile.
 
 - [x] Google Ads: promote multilingual guides (Dutch, French, Italian, any language on request) in the live campaign
+
+# Concierge local preferences
+- [x] Match budget examples and quick picks to the selected currency, and detect the visitor's home currency alongside language; verify German/EUR detection, GBP switching and a complete GBP enquiry.

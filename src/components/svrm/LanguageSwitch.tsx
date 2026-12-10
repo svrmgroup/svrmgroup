@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Globe, ChevronDown, Check } from "lucide-react";
 import { applyDocumentLanguage, startTranslationObserver, translatePage } from "@/lib/siteTranslator";
+import { detectVisitorCountry, languageForCountry } from "@/lib/geoPreferences";
 
 type Lang = { code: string; label: string; native: string };
 
@@ -35,30 +36,6 @@ const LANGUAGES: Lang[] = [
 const STORAGE_KEY = "svrm-lang";
 const GEO_DONE_KEY = "svrm-lang-geo-checked";
 
-// Country → preferred site language. ZA stays English (per user request).
-const COUNTRY_LANG: Record<string, string> = {
-  AE: "ar", SA: "ar", QA: "ar", KW: "ar", OM: "ar", BH: "ar",
-  EG: "ar", MA: "ar", JO: "ar", LB: "ar", IQ: "ar", DZ: "ar", TN: "ar",
-  CN: "zh-CN", HK: "zh-TW", TW: "zh-TW", SG: "zh-CN",
-  FR: "fr", BE: "fr", LU: "fr", CI: "fr", SN: "fr",
-  DE: "de", AT: "de", CH: "de",
-  ES: "es", MX: "es", AR: "es", CL: "es", CO: "es", PE: "es",
-  PT: "pt", BR: "pt", AO: "pt", MZ: "pt",
-  IT: "it",
-  RU: "ru", BY: "ru", KZ: "ru",
-  JP: "ja",
-  KR: "ko",
-  IN: "hi",
-  NL: "nl",
-  TR: "tr",
-  PL: "pl",
-  SE: "sv",
-  IL: "he",
-  TH: "th",
-  VN: "vi",
-  ID: "id",
-};
-
 const LanguageSwitch = ({ className = "" }: { className?: string }) => {
   const [current, setCurrent] = useState<string>(localStorage.getItem(STORAGE_KEY) || "en");
   const [open, setOpen] = useState(false);
@@ -81,20 +58,16 @@ const LanguageSwitch = ({ className = "" }: { className?: string }) => {
       translatePage(saved);
       return;
     }
-    if (sessionStorage.getItem(GEO_DONE_KEY)) return;
-    sessionStorage.setItem(GEO_DONE_KEY, "1");
-    fetch("https://ipapi.co/json/")
-      .then((r) => r.json())
-      .then((d) => {
-        const country: string | undefined = d?.country_code;
-        if (!country || country === "ZA") return;
-        const lang = COUNTRY_LANG[country];
-        if (!lang) return;
-        localStorage.setItem(STORAGE_KEY, lang);
-        setCurrent(lang);
-        translatePage(lang);
-      })
-      .catch(() => {});
+    if (sessionStorage.getItem(GEO_DONE_KEY) && !sessionStorage.getItem("svrm-geo-country")) return;
+    void detectVisitorCountry().then((country) => {
+      // A manual or ?lang= choice made during the lookup always wins.
+      if (localStorage.getItem(STORAGE_KEY) || !country || country === "ZA") return;
+      const lang = languageForCountry(country);
+      if (lang === "en") return;
+      localStorage.setItem(STORAGE_KEY, lang);
+      setCurrent(lang);
+      translatePage(lang);
+    });
   }, []);
 
   // Re-apply translation on every SPA navigation

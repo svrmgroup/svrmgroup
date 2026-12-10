@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { formatCurrency, onLocaleChange, getActiveLocale } from "./locale";
+import { currencyForCountry, detectVisitorCountry } from "./geoPreferences";
 
 
 export type Currency = "ZAR" | "USD" | "GBP" | "EUR" | "AED" | "AUD" | "CAD" | "CHF" | "JPY" | "CNY" | "INR" | "SAR";
@@ -48,15 +49,33 @@ interface Ctx {
 
 const CurrencyContext = createContext<Ctx | undefined>(undefined);
 
+const savedCurrency = (): Currency | null => {
+  try {
+    const saved = localStorage.getItem("svrm-currency") as Currency | null;
+    return saved && saved in RATES ? saved : null;
+  } catch {
+    return null;
+  }
+};
+
 export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
-  const [currency, setCurrencyState] = useState<Currency>("ZAR");
+  const [currency, setCurrencyState] = useState<Currency>(() => savedCurrency() || "ZAR");
   const [, setLocaleTick] = useState(0);
 
   useEffect(() => {
-    const saved = localStorage.getItem("svrm-currency") as Currency | null;
-    if (saved && saved in RATES) setCurrencyState(saved);
-    // Re-render formatted strings when language changes
-    return onLocaleChange(() => setLocaleTick((n) => n + 1));
+    let active = true;
+    if (!savedCurrency()) {
+      void detectVisitorCountry().then((country) => {
+        // Detection never replaces a choice made while the lookup was running.
+        if (active && !savedCurrency()) setCurrencyState(currencyForCountry(country));
+      });
+    }
+    // Re-render formatted strings when language changes.
+    const stopLocaleListener = onLocaleChange(() => setLocaleTick((n) => n + 1));
+    return () => {
+      active = false;
+      stopLocaleListener();
+    };
   }, []);
 
   const setCurrency = (c: Currency) => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { conciergeSchema, conciergeSummary } from "./conciergeRequest";
+import { conciergeBudgetOptions, conciergeSchema, conciergeSummary, createConciergeSchema } from "./conciergeRequest";
 
 const base = {
   name: "Anna", whatsapp: "+447700900123", email: "", services: ["Villa or stay"],
@@ -55,5 +55,17 @@ describe("typed budgets", () => {
   });
   it("rejects a budget with no amount", () => {
     expect(conciergeSchema.safeParse({ ...base, budget: "plenty" }).success).toBe(false);
+  });
+  it("labels a plain typed number with the selected currency", () => {
+    const gbp = createConciergeSchema("GBP").parse({ ...base, budget: "120000" });
+    const usd = createConciergeSchema("USD").parse({ ...base, budget: "120 000" });
+    expect(conciergeSummary(gbp)).toContain("Budget: GBP 120,000");
+    expect(conciergeSummary(usd)).toContain("Budget: USD 120,000");
+  });
+  it("converts the example and quick-pick ranges with the site's currency formatter", () => {
+    const options = conciergeBudgetOptions((zar) => `£${zar / 1000}k`);
+    expect(options.slice(0, 5)).toEqual([
+      "Under £25k", "£25k – £50k", "£50k – £100k", "£100k – £250k", "£250k+",
+    ]);
   });
 });
