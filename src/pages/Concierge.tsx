@@ -16,6 +16,7 @@ import {
   CONCIERGE_OCCASIONS, CONCIERGE_SERVICES,
   createConciergeSchema, conciergeSummary, conciergeWhatsAppText, type ConciergeRequest,
 } from "@/lib/conciergeRequest";
+import { CONCIERGE_FAQ } from "@/data/conciergeFaq";
 import { useCurrency } from "@/lib/currency";
 import phantom from "@/assets/vehicles/phantom-refreshed-4k.jpg.asset.json";
 import villa from "@/assets/stays/a-la-penthouse/05-living-sea.jpg.asset.json";
@@ -110,9 +111,10 @@ const Concierge = () => {
         title="Luxury Concierge Cape Town | Plan Your Trip — SVRM Group"
         description="Plan your Cape Town trip with SVRM's private concierge — villas, Rolls-Royce chauffeurs, private jets, yachts, tours and celebrations, tailored to your budget and occasion."
         path="/concierge"
-        keywords="luxury concierge Cape Town, private concierge Cape Town, VIP concierge South Africa, Cape Town trip planner, bespoke travel Cape Town, luxury villa and chauffeur Cape Town, private jet Cape Town, yacht charter Cape Town, honeymoon planner Cape Town, anniversary planner Cape Town, private chef Cape Town, event concierge Cape Town"
+        keywords="luxury concierge Cape Town, Cape Town concierge service, concierge services Cape Town, luxury travel concierge South Africa, Cape Town luxury trip planning, plan my Cape Town trip, bespoke Cape Town holiday, VIP travel Cape Town, Rolls-Royce chauffeur Cape Town, luxury villa Cape Town with chauffeur, helicopter charter Cape Town, birthday planner Cape Town, proposal planner Cape Town, wedding concierge Cape Town, luxury Winelands trip, Garden Route luxury trip, private concierge Cape Town, VIP concierge South Africa, Cape Town trip planner, bespoke travel Cape Town, luxury villa and chauffeur Cape Town, private jet Cape Town, yacht charter Cape Town, honeymoon planner Cape Town, anniversary planner Cape Town, private chef Cape Town, event concierge Cape Town"
         jsonLd={[
-          { "@context": "https://schema.org", "@type": "Service", serviceType: "Luxury Concierge", name: "SVRM Concierge — Plan Your Trip", provider: { "@type": "Organization", name: "SVRM Group", url: "https://svrm.group/" }, areaServed: [{ "@type": "City", name: "Cape Town" }, { "@type": "Country", name: "South Africa" }] },
+          { "@context": "https://schema.org", "@type": "Service", serviceType: "Luxury Concierge", name: "SVRM Concierge — Plan Your Trip", provider: { "@type": "Organization", name: "SVRM Group", url: "https://svrm.group/" }, areaServed: [{ "@type": "City", name: "Cape Town" }, { "@type": "Country", name: "South Africa" }], url: "https://svrm.group/concierge", hasOfferCatalog: { "@type": "OfferCatalog", name: "SVRM Concierge services", itemListElement: CONCIERGE_SERVICES.filter((s) => s !== "Something else").map((name) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name } })) } },
+          { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: CONCIERGE_FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
           { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: "https://svrm.group/" }, { "@type": "ListItem", position: 2, name: "Concierge", item: "https://svrm.group/concierge" }] },
         ]}
       />
@@ -291,6 +293,21 @@ const Concierge = () => {
               </div>
             </form>
           )}
+        </div>
+      </section>
+
+      <section className="max-w-3xl mx-auto px-6 py-20" aria-labelledby="concierge-faq">
+        <p className="eyebrow text-center">Questions</p>
+        <h2 id="concierge-faq" className="font-serif text-3xl md:text-4xl text-center mt-4">Concierge FAQ</h2>
+        <div className="mt-10 divide-y divide-border border-y border-border">
+          {CONCIERGE_FAQ.map((f) => (
+            <details key={f.q} className="group py-5">
+              <summary className="cursor-pointer list-none flex justify-between gap-4 font-medium text-foreground">
+                {f.q}<span className="text-primary group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
+              </summary>
+              <p className="mt-3 text-muted-foreground leading-relaxed">{f.a}</p>
+            </details>
+          ))}
         </div>
       </section>
 
