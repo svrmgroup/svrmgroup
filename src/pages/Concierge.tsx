@@ -241,10 +241,22 @@ const Concierge = () => {
                   </div>
                   <div>
                     <label className={labelCls} htmlFor="c-budget">Total budget *</label>
-                    <select id="c-budget" className={`${input} bg-background`} value={form.budget} onChange={(e) => set("budget", e.target.value)}>
-                      <option value="">Select a budget</option>
-                      {CONCIERGE_BUDGETS.map((b) => <option key={b} value={b}>{b}</option>)}
-                    </select>
+                    <input
+                      id="c-budget"
+                      className={input}
+                      value={form.budget}
+                      onChange={(e) => set("budget", e.target.value)}
+                      maxLength={60}
+                      placeholder="Type your own — e.g. R120,000"
+                      autoComplete="off"
+                    />
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {CONCIERGE_BUDGETS.map((b) => (
+                        <button key={b} type="button" aria-pressed={form.budget === b} onClick={() => set("budget", b)} className={chip(form.budget === b)}>
+                          {b}
+                        </button>
+                      ))}
+                    </div>
                     {err("budget")}
                   </div>
                   <div>

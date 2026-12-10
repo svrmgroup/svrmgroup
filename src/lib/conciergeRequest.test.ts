@@ -35,4 +35,25 @@ describe("concierge WhatsApp text", () => {
     const url = buildWhatsAppUrlRaw(conciergeWhatsAppText(conciergeSchema.parse({ ...base, budget: "R50,000 – R100,000" })));
     expect(decodeURIComponent(url)).toContain("ZAR 50,000 – ZAR 100,000");
   });
+  it("keeps a typed budget after price filtering", () => {
+    const url = buildWhatsAppUrlRaw(conciergeWhatsAppText(conciergeSchema.parse({ ...base, budget: "R120,000 – R150,000" })));
+    expect(decodeURIComponent(url)).toContain("ZAR 120,000 – ZAR 150,000");
+  });
+});
+
+describe("typed budgets", () => {
+  it("shows a plain number as ZAR", () => {
+    expect(conciergeSummary(conciergeSchema.parse({ ...base, budget: "120000" }))).toContain("Budget: R120,000");
+    expect(conciergeSummary(conciergeSchema.parse({ ...base, budget: "120 000" }))).toContain("Budget: R120,000");
+  });
+  it("keeps a budget with its own currency as written", () => {
+    expect(conciergeSummary(conciergeSchema.parse({ ...base, budget: "$60,000" }))).toContain("Budget: $60,000");
+    expect(conciergeSummary(conciergeSchema.parse({ ...base, budget: "R120,000 for 7 nights" }))).toContain("Budget: R120,000 for 7 nights");
+  });
+  it("accepts 'not sure' wording", () => {
+    expect(conciergeSummary(conciergeSchema.parse({ ...base, budget: "Not sure" }))).toContain("Budget: Not sure yet");
+  });
+  it("rejects a budget with no amount", () => {
+    expect(conciergeSchema.safeParse({ ...base, budget: "plenty" }).success).toBe(false);
+  });
 });
