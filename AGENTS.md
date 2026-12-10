@@ -31,3 +31,4 @@
 - Public address suggestions go through the `places-suggest` edge function (South Africa only, bounded input, needs the publishable key) and the linked Google Maps connection; typed addresses always remain valid so the form works if suggestions fail.
 
 - Enforce known transfer passenger limits in the shared store and manual fleet selector; listing enquiries receive explicit capacity limits so oversized requests cannot bypass selection checks.
+- `/concierge` is the single concierge/trip-planning page (old `/experiences` and `/custom` redirect there); its fields and WhatsApp text live in `src/lib/conciergeRequest.ts` (tested), writing budgets as ZAR so the WhatsApp price filter keeps them.

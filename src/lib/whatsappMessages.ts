@@ -8,6 +8,7 @@ export const WHATSAPP_MESSAGES: Record<string, string> = {
   "/tours": "Hello SVRM Group, I would like to enquire about a private chauffeured tour in Cape Town. Please assist with availability and pricing.",
   "/security": "Hi SVRM Group, I'd like to enquire about security services.",
   "/custom": "Hi SVRM Group, I'd like to enquire about a custom itinerary.",
+  "/concierge": "Hi SVRM Group, I'd like help planning my trip.",
   "/experiences": "Hi SVRM Group, I'd like to enquire about a custom itinerary.",
   "/airport-transfers": "Hi SVRM Group, I'd like to book an airport transfer.",
   "/chauffeur": "Hello SVRM Group, I would like to enquire about luxury chauffeur services in Cape Town. Please assist with availability and pricing.",

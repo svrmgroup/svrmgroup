@@ -23,7 +23,7 @@ const Tours = lazy(() => import("./pages/Tours.tsx"));
 const TourDetail = lazy(() => import("./pages/TourDetail.tsx"));
 const TourPackageDetail = lazy(() => import("./pages/TourPackageDetail.tsx"));
 const TourBuilderPage = lazy(() => import("./pages/TourBuilderPage.tsx"));
-const CustomExperiences = lazy(() => import("./pages/CustomExperiences.tsx"));
+const Concierge = lazy(() => import("./pages/Concierge.tsx"));
 const Blog = lazy(() => import("./pages/Blog.tsx"));
 const BlogPost = lazy(() => import("./pages/BlogPost.tsx"));
 const Contact = lazy(() => import("./pages/Contact.tsx"));
@@ -106,8 +106,9 @@ const App = () => (
                 <Route path="/tours/builder" element={<TourBuilderPage />} />
                 <Route path="/tours/:slug/packages/:packageSlug" element={<TourPackageDetail />} />
                 <Route path="/tours/:slug" element={<TourDetail />} />
-                <Route path="/experiences" element={<CustomExperiences />} />
-                <Route path="/custom" element={<Navigate to="/experiences" replace />} />
+                <Route path="/concierge" element={<Concierge />} />
+                <Route path="/experiences" element={<Navigate to="/concierge" replace />} />
+                <Route path="/custom" element={<Navigate to="/concierge" replace />} />
                 <Route path="/airport-transfers" element={<AirportTransfers />} />
                 <Route path="/chauffeur" element={<Travel />} />
                 <Route path="/chauffeur/:slug" element={<VehicleDetail service="chauffeur" />} />

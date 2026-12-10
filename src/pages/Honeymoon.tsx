@@ -74,7 +74,7 @@ const Honeymoon = () => (
         { to: "/tours/cape-peninsula", label: "Cape Peninsula tour" },
         { to: "/tours/romantic", label: "Romantic packages" },
         { to: "/chauffeur?cat=yachts", label: "Yacht charter" },
-        { to: "/experiences", label: "Build your own experience" },
+        { to: "/concierge", label: "Build your own experience" },
         { to: "/anniversary-cape-town", label: "Anniversary experiences" },
       ]}
       enquirySubject="Luxury honeymoon — Cape Town"

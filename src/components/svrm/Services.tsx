@@ -15,7 +15,7 @@ const services = [
   { img: tours, title: "Tours", body: "Safari, cultural, adventure — or build your own bespoke itinerary.", to: "/tours" },
   { img: lifestyle, title: "Lifestyle", body: "Yachting and day charters along the South African coast, in confidence.", to: "/lifestyle" },
   { img: security, title: "Security", body: "Armoured transport, close protection and residential security. Price on request.", to: "/security" },
-  { img: custom, title: "Custom Experiences", body: "Whatever life requires — beyond the categories, on request.", to: "/experiences" },
+  { img: custom, title: "Concierge", body: "Plan your whole trip with one concierge — villas, chauffeurs, jets and more.", to: "/concierge" },
 ];
 
 const Services = () => (

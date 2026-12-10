@@ -28,7 +28,7 @@ export function serviceFromPath(path: string): Service {
   if (p.startsWith("/security")) return "secure_transport";
   if (p.startsWith("/stays") || p.startsWith("/stay")) return "stays";
   if (p.startsWith("/rentals")) return "rentals";
-  if (p.startsWith("/experiences") || p.startsWith("/lifestyle")) return "experiences";
+  if (p.startsWith("/concierge") || p.startsWith("/experiences") || p.startsWith("/lifestyle")) return "experiences";
   return "general";
 }
 

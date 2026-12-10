@@ -65,16 +65,7 @@ const links: NavItem[] = [
     ],
   },
   { to: "/security", label: "Security" },
-  {
-    to: "/experiences",
-    label: "Custom",
-    sub: [
-      { to: "/honeymoon-cape-town", label: "Honeymoon" },
-      { to: "/anniversary-cape-town", label: "Anniversary" },
-      { to: "/lifestyle", label: "Lifestyle & Events" },
-      { to: "/experiences", label: "Bespoke Concierge" },
-    ],
-  },
+  { to: "/concierge", label: "Concierge" },
   { to: "/blog", label: "Journal" },
   {
     to: "/contact",

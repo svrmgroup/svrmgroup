@@ -13,7 +13,7 @@ const explore = [
   { to: "/security", label: "Security Services" },
   { to: "/honeymoon-cape-town", label: "Honeymoons" },
   { to: "/anniversary-cape-town", label: "Anniversaries" },
-  { to: "/experiences", label: "Custom Experiences" },
+  { to: "/concierge", label: "Concierge" },
   { to: "/blog", label: "Journal" },
   { to: "/contact", label: "Contact" },
 ];

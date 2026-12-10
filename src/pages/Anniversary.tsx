@@ -73,7 +73,7 @@ const Anniversary = () => (
         { to: "/tours/cape-peninsula", label: "Cape Peninsula tour" },
         { to: "/chauffeur?cat=yachts", label: "Yacht charter" },
         { to: "/tours/romantic", label: "Romantic packages" },
-        { to: "/experiences", label: "Build your own experience" },
+        { to: "/concierge", label: "Build your own experience" },
         { to: "/honeymoon-cape-town", label: "Honeymoon experiences" },
       ]}
       enquirySubject="Luxury anniversary — Cape Town"
