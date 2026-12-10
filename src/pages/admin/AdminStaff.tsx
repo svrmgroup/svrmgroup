@@ -19,6 +19,28 @@ interface Staff {
   role_description: string | null; custom_role_title: string | null;
 }
 
+// staff.photo_url holds the storage path; older rows may hold a signed URL.
+const photoPath = (v: string | null | undefined) => {
+  if (!v) return null;
+  const m = v.match(/\/staff-photos\/([^?]+)/);
+  return m ? decodeURIComponent(m[1]) : v.startsWith("http") ? null : v;
+};
+
+const StaffPhoto = ({ value, alt }: { value: string | null | undefined; alt: string }) => {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    const path = photoPath(value);
+    setUrl(null);
+    if (!path) return;
+    let live = true;
+    supabase.storage.from("staff-photos").createSignedUrl(path, 60 * 60).then(({ data }) => {
+      if (live) setUrl(data?.signedUrl ?? null);
+    });
+    return () => { live = false; };
+  }, [value]);
+  return url ? <img src={url} alt={alt} className="w-full h-full object-cover"/> : null;
+};
+
 const empty = (): Partial<Staff> => ({
   full_name: "", role: "driver", status: "active",
   languages_spoken: [], specialties: [], currency: "ZAR",
@@ -57,13 +79,9 @@ const AdminStaff = () => {
     const path = `${crypto.randomUUID()}.${ext}`;
     const { error } = await supabase.storage.from("staff-photos").upload(path, file, { upsert: false });
     if (error) { setUploading(false); return toast.error(error.message); }
-    // Bucket is private (workspace policy blocks public buckets) — use a long-lived signed URL.
-    const { data, error: signErr } = await supabase.storage
-      .from("staff-photos")
-      .createSignedUrl(path, 60 * 60 * 24 * 365 * 10); // 10 years
     setUploading(false);
-    if (signErr || !data?.signedUrl) return toast.error(signErr?.message || "Could not generate photo URL");
-    setEditing(e => ({ ...e, photo_url: data.signedUrl }));
+    // Store only the path; short-lived signed URLs are created when displayed.
+    setEditing(e => ({ ...e, photo_url: path }));
   };
 
   const save = async () => {
@@ -94,8 +112,10 @@ const AdminStaff = () => {
 
   const del = async (id: string) => {
     if (!confirm("Delete staff member?")) return;
+    const path = photoPath(rows.find(r => r.id === id)?.photo_url);
     const { error } = await supabase.from("staff" as any).delete().eq("id", id);
     if (error) return toast.error(error.message);
+    if (path) await supabase.storage.from("staff-photos").remove([path]);
     load();
   };
 
@@ -135,7 +155,7 @@ const AdminStaff = () => {
             {rows.map(s => (
               <div key={s.id} className="border border-border/40 p-4 flex gap-4">
                 <div className="w-14 h-14 rounded-full bg-surface-deep overflow-hidden shrink-0">
-                  {s.photo_url ? <img src={s.photo_url} alt={s.full_name} className="w-full h-full object-cover"/> : <div className="w-full h-full flex items-center justify-center text-[10px] text-muted-foreground">{s.full_name[0]}</div>}
+                  {s.photo_url ? <StaffPhoto value={s.photo_url} alt={s.full_name}/> : <div className="w-full h-full flex items-center justify-center text-[10px] text-muted-foreground">{s.full_name[0]}</div>}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-2">
@@ -177,7 +197,7 @@ const AdminStaff = () => {
         <div className="p-5 grid md:grid-cols-2 gap-3">
           <div className="md:col-span-2 flex items-center gap-4">
             <div className="w-16 h-16 rounded-full bg-surface-raised overflow-hidden">
-              {editing.photo_url ? <img src={editing.photo_url} className="w-full h-full object-cover" alt=""/> : <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">Photo</div>}
+              {editing.photo_url ? <StaffPhoto value={editing.photo_url} alt=""/> : <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">Photo</div>}
             </div>
             <input ref={fileRef} type="file" accept="image/*" hidden onChange={e => { const f = e.target.files?.[0]; if (f) uploadPhoto(f); }}/>
             <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading} className="btn-ghost text-xs flex items-center gap-2">

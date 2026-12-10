@@ -26,8 +26,19 @@ Deno.serve(async (req) => {
       .from("user_roles").select("role").eq("user_id", userData.user.id).eq("role", "admin").maybeSingle();
     if (!role) return json({ error: "forbidden" }, 403);
 
-    const { website } = await req.json();
-    if (!website) return json({ error: "website required" }, 400);
+    const { website: raw } = await req.json();
+    let website: string;
+    try {
+      if (typeof raw !== "string" || raw.length > 500) throw new Error();
+      const u = new URL(/^https?:\/\//i.test(raw.trim()) ? raw.trim() : `https://${raw.trim()}`);
+      const host = u.hostname.toLowerCase();
+      if (!/^https?:$/.test(u.protocol) || u.username || u.password || u.port ||
+          !host.includes(".") || /^[\d.]+$/.test(host) || host.includes(":") ||
+          /(^|\.)(localhost|local|internal|svrm\.group)$/.test(host)) throw new Error();
+      website = `${u.protocol}//${host}${u.pathname === "/" ? "" : u.pathname}`;
+    } catch {
+      return json({ error: "Enter a valid public website address" }, 400);
+    }
 
     const FIRECRAWL_KEY = Deno.env.get("FIRECRAWL_API_KEY")!;
 

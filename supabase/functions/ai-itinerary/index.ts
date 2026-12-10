@@ -175,7 +175,7 @@ Deno.serve(async (req) => {
     try {
       itinerary = JSON.parse(text);
     } catch {
-      console.error("unparseable model output", text.slice(0, 500));
+      console.error("unparseable model output", { length: text.length });
       return new Response(
         JSON.stringify({ error: "The planner returned an unexpected result. Please try again." }),
         { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },

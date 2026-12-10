@@ -122,7 +122,7 @@ Deno.serve(async (req) => {
     try {
       return json({ result: JSON.parse(out) });
     } catch {
-      console.error("bad output", out.slice(0, 300));
+      console.error("bad output", { length: out.length });
       return json({ error: "The AI returned an unexpected result. Please try again." }, 502);
     }
   } catch (e) {
