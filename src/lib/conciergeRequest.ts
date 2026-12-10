@@ -20,15 +20,6 @@ export const CONCIERGE_OCCASIONS = [
   "Business trip", "Family trip", "Group or event", "Other",
 ] as const;
 
-export const conciergeBudgetOptions = (formatZar: (amount: number) => string): string[] => [
-  `Under ${formatZar(25000)}`,
-  `${formatZar(25000)} – ${formatZar(50000)}`,
-  `${formatZar(50000)} – ${formatZar(100000)}`,
-  `${formatZar(100000)} – ${formatZar(250000)}`,
-  `${formatZar(250000)}+`,
-  "Not sure yet",
-];
-
 const NOT_SURE = /^(?:not\s+sure|unsure|no\s+idea|not\s+sure\s+yet|flexible|tbd)[\s.!]*$/i;
 
 /**

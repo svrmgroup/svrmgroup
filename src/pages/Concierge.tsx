@@ -13,7 +13,7 @@ import { emailOrNull } from "@/lib/contactValidation";
 import { newReference, trackingFields } from "@/lib/enquiryTracking";
 import { buildWhatsAppUrlRaw } from "@/lib/whatsapp";
 import {
-  CONCIERGE_OCCASIONS, CONCIERGE_SERVICES, conciergeBudgetOptions,
+  CONCIERGE_OCCASIONS, CONCIERGE_SERVICES,
   createConciergeSchema, conciergeSummary, conciergeWhatsAppText, type ConciergeRequest,
 } from "@/lib/conciergeRequest";
 import { useCurrency } from "@/lib/currency";
@@ -50,7 +50,6 @@ const Concierge = () => {
   const location = useLocation();
   const { currency, format } = useCurrency();
   const schema = useMemo(() => createConciergeSchema(currency), [currency]);
-  const budgetOptions = conciergeBudgetOptions(format);
   const [form, setForm] = useState<Form>(empty);
   const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -254,13 +253,6 @@ const Concierge = () => {
                       placeholder={`Type your own — e.g. ${format(120000)}`}
                       autoComplete="off"
                     />
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {budgetOptions.map((b) => (
-                        <button key={b} type="button" aria-pressed={form.budget === b} onClick={() => set("budget", b)} className={chip(form.budget === b)}>
-                          {b}
-                        </button>
-                      ))}
-                    </div>
                     {err("budget")}
                   </div>
                   <div>
