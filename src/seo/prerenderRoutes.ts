@@ -3,10 +3,12 @@
 // Keep titles/descriptions in sync with each page's <Seo> props.
 import { LISTING_ROUTES } from "./listingRoutes.generated";
 import { CHAUFFEUR_DESCRIPTION, MAYBACH_DESCRIPTION, PHANTOM_DESCRIPTION } from "./vehicleServices";
+import { CONCIERGE_SEO } from "./concierge";
 export interface PrerenderRoute {
   path: string;
   title: string;
   description: string;
+  keywords?: string;
   heading: string;
   summary: string;
   /** Absolute share image for this page. */
@@ -28,7 +30,7 @@ export const PRERENDER_ROUTES: PrerenderRoute[] = [
   { path: "/blog", title: "The SVRM Journal — Luxury Travel & Lifestyle Cape Town", description: "Field notes from SVRM's Cape Town concierge team — luxury travel insights on private tours, villas, chauffeur service and bespoke experiences.", heading: "The SVRM Journal", summary: "Guides to luxury travel in Cape Town: chauffeur service, private tours, villas and bespoke experiences." },
   { path: "/honeymoon-cape-town", title: "Luxury Honeymoon Cape Town | Private Concierge — SVRM", description: "A luxury honeymoon in Cape Town arranged end to end by SVRM — private chauffeur, villa stays, romantic experiences, yacht days and the Cape Peninsula.", heading: "Luxury Honeymoon in Cape Town", summary: "End-to-end honeymoons with a private chauffeur, villa stays, yacht days and the Cape Peninsula." },
   { path: "/anniversary-cape-town", title: "Luxury Anniversary Cape Town | Bespoke Experiences — SVRM", description: "Bespoke luxury anniversary experiences in Cape Town by SVRM — Maybach chauffeur, private villas, yacht days and quietly handled romantic details.", heading: "Luxury Anniversary in Cape Town", summary: "Anniversary experiences with a Maybach chauffeur, private villas and yacht days." },
-  { path: "/concierge", title: "Luxury Concierge Cape Town | Plan Your Trip — SVRM Group", description: "Plan your trip with SVRM's private concierge — villas, Rolls-Royce chauffeurs, private jets, yachts, tours and celebrations in Cape Town and anywhere you are going, tailored to your budget, occasion and the most unusual request.", heading: "Plan your trip with SVRM Concierge", summary: "One SVRM concierge for luxury villas, private and Rolls-Royce chauffeurs, private jets and helicopters, yacht charters, private tours, airport transfers, security, private chefs and celebrations in Cape Town, the Winelands and the Garden Route — and for trips anywhere else in the world. Unusual and one-off requests are welcome: tell us the idea and your concierge arranges it or tells you straight away if it cannot be done. Plan holidays, honeymoons, anniversaries, birthdays, proposals and weddings — share your dates, occasion, guests and budget, and your concierge replies on WhatsApp." },
+  { path: "/concierge", ...CONCIERGE_SEO },
   { path: "/lifestyle", title: "Lifestyle Management & Yachting Cape Town | SVRM", description: "Private yachting, day charters and luxury lifestyle management along the Cape Town coast — curated with the discretion that defines SVRM Group.", heading: "Lifestyle Management & Yachting", summary: "Private yacht charters and lifestyle management along the Cape Town coast." },
 ].map(route => route.path === "/" || route.path === "/chauffeur"
   ? { ...route, summary: `${route.summary} ${PHANTOM_DESCRIPTION} ${MAYBACH_DESCRIPTION}` }

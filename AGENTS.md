@@ -32,3 +32,4 @@
 
 - Enforce known transfer passenger limits in the shared store and manual fleet selector; listing enquiries receive explicit capacity limits so oversized requests cannot bypass selection checks.
 - `/concierge` is the single concierge/trip-planning page (old `/experiences` and `/custom` redirect there); its fields and WhatsApp text live in `src/lib/conciergeRequest.ts` (tested), with budget examples and plain-number entries following the selected currency and ZAR rewritten as a currency code for WhatsApp.
+- Concierge page metadata and static crawler summaries share `src/seo/concierge.ts` so public and non-JavaScript search information stay aligned.

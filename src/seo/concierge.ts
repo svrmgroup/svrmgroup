@@ -1,0 +1,26 @@
+// Reused by the public page and static crawler output.
+export const CONCIERGE_SEO = {
+  title: "Luxury Concierge Cape Town & Worldwide Trip Planning | SVRM",
+  description: "SVRM luxury concierge: Cape Town and worldwide trip planning, VIP chauffeurs, villas, jets, yachts and unique requests, tailored to your budget and occasion.",
+  keywords: [
+    "luxury concierge Cape Town", "Cape Town concierge service", "private concierge Cape Town",
+    "luxury travel concierge", "VIP concierge Cape Town", "bespoke travel planning Cape Town",
+    "Cape Town trip planner", "luxury Cape Town itinerary", "tailor made Cape Town holidays",
+    "personal travel concierge", "worldwide luxury concierge", "international trip planner",
+    "bespoke travel worldwide", "global travel concierge", "multi destination trip planning",
+    "luxury holiday planning", "private family holiday planning", "VIP travel planning",
+    "luxury villa and chauffeur Cape Town", "Camps Bay villa concierge", "Clifton luxury stays",
+    "Cape Town penthouse stays", "Rolls-Royce chauffeur Cape Town", "private chauffeur Cape Town",
+    "full day chauffeur Cape Town", "multi day chauffeur Cape Town", "executive travel Cape Town",
+    "private jet charter Cape Town", "helicopter charter Cape Town", "yacht charter Cape Town",
+    "private Cape Peninsula tour", "Cape Point private tour", "Winelands private tours",
+    "Stellenbosch private wine tour", "Franschhoek private wine tour", "Garden Route luxury trip",
+    "honeymoon concierge Cape Town", "anniversary planner Cape Town", "proposal planner Cape Town",
+    "birthday concierge Cape Town", "wedding concierge Cape Town", "private celebrations Cape Town",
+    "private chef Cape Town", "VIP security Cape Town", "luxury lifestyle concierge",
+    "bespoke experiences Cape Town", "unique request concierge", "unusual request concierge",
+    "one off experiences Cape Town", "worldwide bespoke trip planning",
+  ].join(", "),
+  heading: "SVRM Luxury Concierge — Cape Town & Worldwide Trip Planning",
+  summary: "SVRM Group provides a private luxury concierge for Cape Town holidays and worldwide trip planning. Combine full-day or multi-day chauffeur hire, Rolls-Royce travel, luxury villas and penthouses, private jets and helicopters, yacht charters, private chefs and VIP security in one tailored request. Plan private Cape Peninsula and Cape Point tours, Stellenbosch and Franschhoek wine tours, or a Garden Route journey alongside your stay. Honeymoons, anniversaries, proposals, birthdays, weddings and unusual one-off requests are welcome, including international and multi-destination trips. Share your destinations, travel dates, occasion, guests, rooms if needed and your own budget in your selected currency. Your SVRM concierge responds on WhatsApp with options; availability and final details are confirmed before booking.",
+};

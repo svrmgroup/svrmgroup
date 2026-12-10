@@ -27,6 +27,7 @@ function prerenderPlugin(): Plugin {
         let html = base
           .replace(/<title>[^<]*<\/title>/, `<title>${esc(r.title)}</title>`)
           .replace(/<meta name="description" content="[^"]*"\s*\/?>/, `<meta name="description" content="${esc(r.description)}" />`)
+          .replace(/<meta name="keywords" content="[^"]*"\s*\/?>/, (tag) => r.keywords ? `<meta name="keywords" content="${esc(r.keywords)}" data-rh="true" />` : tag)
           .replace(/<meta property="og:title" content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${esc(r.title)}" />`)
           .replace(/<meta property="og:description" content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${esc(r.description)}" />`)
           .replace(/<meta property="og:image" content="[^"]*"\s*\/?>/, r.image ? `<meta property="og:image" content="${esc(r.image)}" />` : "$&")

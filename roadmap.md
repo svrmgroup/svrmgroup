@@ -96,5 +96,6 @@
 - [x] Google Ads: promote multilingual guides (Dutch, French, Italian, any language on request) in the live campaign
 
 # Concierge local preferences
+- [x] Expand Concierge search metadata, service links and worldwide/VIP search coverage; 26 tests passed, preview tags and private-flight link verified, phone layout checked.
 - [x] Match the budget example to the selected currency and detect the visitor's home currency alongside language; verify German/EUR detection, GBP switching and a complete GBP enquiry.
 - [x] Remove all preset budget range buttons, leaving only the guest's free-text budget field; verified in the preview with CHF.

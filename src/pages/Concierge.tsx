@@ -17,6 +17,7 @@ import {
   createConciergeSchema, conciergeSummary, conciergeWhatsAppText, type ConciergeRequest,
 } from "@/lib/conciergeRequest";
 import { CONCIERGE_FAQ } from "@/data/conciergeFaq";
+import { CONCIERGE_SEO } from "@/seo/concierge";
 import { useCurrency } from "@/lib/currency";
 import phantom from "@/assets/vehicles/phantom-refreshed-4k.jpg.asset.json";
 import villa from "@/assets/stays/a-la-penthouse/05-living-sea.jpg.asset.json";
@@ -24,10 +25,10 @@ import jet from "@/assets/aviation/jet-heavy.jpg";
 import yacht from "@/assets/svc-exp-yacht.jpg";
 
 const showcase = [
-  { img: villa.url, title: "Villas & penthouses", body: "Sea-view residences, chosen for you." },
-  { img: phantom.url, title: "Rolls-Royce & chauffeurs", body: "From airport arrival to every evening out." },
-  { img: jet, title: "Private jets & helicopters", body: "Fly in, island-hop or skip the traffic." },
-  { img: yacht, title: "Yachts & experiences", body: "Sunset charters, chefs, celebrations." },
+  { img: villa.url, title: "Villas & penthouses", body: "Luxury Cape Town stays, chosen around your trip.", href: "/stays" },
+  { img: phantom.url, title: "Rolls-Royce & chauffeurs", body: "Private full-day and multi-day chauffeur hire.", href: "/chauffeur" },
+  { img: jet, title: "Private jets & helicopters", body: "Private flights for your tailored itinerary.", href: "/chauffeur?cat=jets" },
+  { img: yacht, title: "Yachts & experiences", body: "Private yacht charters and bespoke celebrations.", href: "/lifestyle" },
 ];
 
 const steps = [
@@ -108,12 +109,12 @@ const Concierge = () => {
   return (
     <main className="bg-background text-foreground min-h-screen">
       <Seo
-        title="Luxury Concierge Cape Town | Plan Your Trip — SVRM Group"
-        description="Plan your trip with SVRM's private concierge — villas, Rolls-Royce chauffeurs, private jets, yachts, tours and celebrations in Cape Town and anywhere you are going, tailored to your budget, occasion and the most unusual request."
+        title={CONCIERGE_SEO.title}
+        description={CONCIERGE_SEO.description}
         path="/concierge"
-        keywords="luxury concierge Cape Town, Cape Town concierge service, concierge services Cape Town, luxury travel concierge South Africa, Cape Town luxury trip planning, plan my Cape Town trip, bespoke Cape Town holiday, VIP travel Cape Town, Rolls-Royce chauffeur Cape Town, luxury villa Cape Town with chauffeur, helicopter charter Cape Town, birthday planner Cape Town, proposal planner Cape Town, wedding concierge Cape Town, luxury Winelands trip, Garden Route luxury trip, private concierge Cape Town, VIP concierge South Africa, Cape Town trip planner, bespoke travel Cape Town, luxury villa and chauffeur Cape Town, private jet Cape Town, yacht charter Cape Town, honeymoon planner Cape Town, anniversary planner Cape Town, private chef Cape Town, event concierge Cape Town, worldwide luxury concierge, international trip planner, bespoke travel worldwide, unique experiences Cape Town, unusual request concierge, one off experiences Cape Town, global concierge service, plan a trip anywhere in the world"
+        keywords={CONCIERGE_SEO.keywords}
         jsonLd={[
-          { "@context": "https://schema.org", "@type": "Service", serviceType: "Luxury Concierge", name: "SVRM Concierge — Plan Your Trip", provider: { "@type": "Organization", name: "SVRM Group", url: "https://svrm.group/" }, areaServed: [{ "@type": "City", name: "Cape Town" }, { "@type": "Country", name: "South Africa" }, { "@type": "Place", name: "Worldwide" }], url: "https://svrm.group/concierge", hasOfferCatalog: { "@type": "OfferCatalog", name: "SVRM Concierge services", itemListElement: CONCIERGE_SERVICES.filter((s) => s !== "Something else").map((name) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name } })) } },
+          { "@context": "https://schema.org", "@type": "Service", serviceType: "Luxury Concierge & Bespoke Trip Planning", name: CONCIERGE_SEO.heading, description: CONCIERGE_SEO.summary, provider: { "@type": "Organization", name: "SVRM Group", url: "https://svrm.group/" }, areaServed: [{ "@type": "City", name: "Cape Town" }, { "@type": "Country", name: "South Africa" }, { "@type": "Place", name: "Worldwide" }], url: "https://svrm.group/concierge", hasOfferCatalog: { "@type": "OfferCatalog", name: "SVRM Concierge services", itemListElement: CONCIERGE_SERVICES.filter((s) => s !== "Something else").map((name) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name } })) } },
           { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: CONCIERGE_FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
           { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: "https://svrm.group/" }, { "@type": "ListItem", position: 2, name: "Concierge", item: "https://svrm.group/concierge" }] },
         ]}
@@ -128,7 +129,7 @@ const Concierge = () => {
         <div className="relative z-10 max-w-5xl mx-auto px-6 pb-20 md:pb-28 text-center">
           <p className="eyebrow">SVRM Concierge · Cape Town</p>
           <h1 className="font-serif text-5xl md:text-7xl mt-6 text-foreground leading-[1.05]">
-            Your trip, arranged<br className="hidden md:block" /> by one concierge.
+            SVRM Luxury Concierge<br className="hidden md:block" /> Cape Town & Worldwide
           </h1>
           <div className="gold-divider w-16 mx-auto mt-8" />
           <p className="mt-8 text-muted-foreground max-w-xl mx-auto leading-relaxed">
@@ -149,14 +150,14 @@ const Concierge = () => {
           </div>
           <div className="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {showcase.map((s) => (
-              <div key={s.title} className="group relative aspect-[3/4] overflow-hidden border border-border/40">
+              <a key={s.title} href={s.href} className="group relative aspect-[3/4] overflow-hidden border border-border/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
                 <SmartImage src={s.img} alt={s.title} sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" wrapperClassName="absolute inset-0 w-full h-full" className="w-full h-full object-cover transition-transform duration-[1.2s] group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" aria-hidden="true" />
                 <div className="absolute bottom-0 p-6">
                   <h3 className="font-serif text-2xl text-foreground">{s.title}</h3>
                   <p className="mt-2 text-sm text-muted-foreground">{s.body}</p>
                 </div>
-              </div>
+              </a>
             ))}
           </div>
         </div>
