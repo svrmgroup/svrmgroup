@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/accordion";
 import { Input } from "@/components/ui/input";
 import { faqGroups, faqJsonLd, type FaqItem } from "@/data/faq";
+import heroBackdrop from "@/assets/tour-scenic/table-mountain-sunset.asset.json";
 
 const SYNONYMS: Record<string, string[]> = {
   pay: ["payment", "deposit", "eft", "card", "wire", "price", "cost", "quote"],
@@ -177,6 +178,8 @@ const Contact = () => {
         eyebrow="Contact · Luxury Concierge Cape Town"
         title="Contact SVRM Concierge & FAQ"
         subtitle="Booking is by request. Tell us what you need — a single Cape Town transfer or a complete itinerary — and our concierge team will respond personally, within hours."
+        imageSrc={heroBackdrop.url}
+        imageAlt="Table Mountain and the Cape Town basin glowing at sunset"
       />
 
       <section className="pb-24">
