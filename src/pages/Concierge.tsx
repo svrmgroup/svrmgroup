@@ -26,7 +26,7 @@ import yacht from "@/assets/svc-exp-yacht.jpg";
 
 const showcase = [
   { img: villa.url, title: "Villas & penthouses", body: "Luxury Cape Town stays, chosen around your trip.", href: "/stays" },
-  { img: phantom.url, title: "Rolls-Royce & chauffeurs", body: "Private full-day and multi-day chauffeur hire.", href: "/chauffeur" },
+  { img: phantom.url, title: "Luxury chauffeur", body: "Private full-day and multi-day chauffeur hire.", href: "/chauffeur" },
   { img: jet, title: "Private jets & helicopters", body: "Private flights for your tailored itinerary.", href: "/chauffeur?cat=jets" },
   { img: yacht, title: "Yachts & experiences", body: "Private yacht charters and bespoke celebrations.", href: "/lifestyle" },
 ];
