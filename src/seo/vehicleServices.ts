@@ -1,4 +1,4 @@
-export const CHAUFFEUR_DESCRIPTION = "Cape Town private chauffeurs: Maybach, Rolls-Royce, Mercedes, Range Rover and BMW. Airport transfers, Cape Peninsula tours, full-day and multi-day hire.";
+export const CHAUFFEUR_DESCRIPTION = "Private chauffeur service in Cape Town: your own professional driver by the day or week, airport transfers and Winelands trips in Maybach, Rolls-Royce, Range Rover, Mercedes and BMW.";
 export const FLAGSHIP_SLUG = "rolls-royce-phantom";
 export const MAYBACH_V_CLASS_MAX_PASSENGERS = 4;
 export const MAYBACH_V_CLASS_DESCRIPTION = "Mercedes-Maybach V-Class chauffeur hire in Cape Town for up to 4 passengers in the private rear lounge. Reclining massage seats and onboard TV for luxury airport transfers, Cape Peninsula tours, Winelands journeys and full-day or multi-day hire.";

@@ -124,7 +124,7 @@ const Travel = () => {
   return (
     <main className="bg-background text-foreground min-h-screen">
       <Seo
-        title={"Luxury Chauffeur Services Cape Town | SVRM Group"}
+        title={"Chauffeur Service Cape Town | Private Driver & Luxury Cars — SVRM"}
         description={CHAUFFEUR_DESCRIPTION}
         path="/chauffeur"
         keywords={`chauffeur service Cape Town, chauffeur Cape Town, chauffeur company Cape Town, chauffeur service near me, best chauffeur service Cape Town, private chauffeur Cape Town, chauffeur hire Cape Town, chauffeur driven car hire Cape Town, chauffeur hire Cape Town prices, hourly chauffeur rates Cape Town, chauffeur service Camps Bay, chauffeur service Clifton, chauffeur service Sea Point, chauffeur service Constantia, chauffeur service Hout Bay, chauffeur Stellenbosch, chauffeur Franschhoek, chauffeur Paarl, chauffeur driven wine tour Cape Town, private driver for the day Cape Town, chauffeur for a week Cape Town, professional chauffeur Cape Town, NDA chauffeur Cape Town, Cape Town International airport chauffeur meet and greet, conference transfers Cape Town, delegation transport Cape Town, V&A Waterfront chauffeur, Waterfront private chauffeur Cape Town, V&A Waterfront transfer, luxury chauffeur Cape Town, luxury chauffeur South Africa, chauffeur driven car Cape Town, hire a driver Cape Town, personal driver Cape Town, English speaking driver Cape Town, VIP chauffeur Cape Town, executive chauffeur Cape Town, corporate chauffeur Cape Town, Maybach chauffeur Cape Town, Mercedes-Maybach chauffeur Cape Town, Maybach S-Class Cape Town, Mercedes S-Class chauffeur Cape Town, S Class chauffeur Cape Town, Mercedes GLS hire Cape Town, Mercedes-Benz GLS chauffeur Cape Town, GLS with driver Cape Town, luxury 7 seater SUV chauffeur, premium SUV transfer Cape Town, Mercedes V-Class chauffeur Cape Town, BMW 7 Series with driver, Rolls-Royce chauffeur Cape Town, Rolls-Royce Phantom chauffeur, Range Rover chauffeur Cape Town, wedding chauffeur Cape Town, matric dance chauffeur Cape Town, hourly chauffeur hire Cape Town, full day chauffeur Cape Town, multi day chauffeur Cape Town, weekly chauffeur hire Cape Town, 7 day Cape Town itinerary, 7 day chauffeured tour Cape Town, one week Cape Town itinerary with driver, private driver and guide Cape Town, Cape Town Winelands chauffeur, Stellenbosch wine tour with driver, Franschhoek wine tour chauffeur, Cape Peninsula chauffeur tour, Table Mountain private tour driver, Aquila safari transfer Cape Town, luxury airport transfer Cape Town, Cape Town airport chauffeur, close protection driver Cape Town, discreet chauffeur Cape Town, chauffeur for celebrities Cape Town, chauffeur rates Cape Town, private jet charter Cape Town, empty leg jet Cape Town, helicopter transfer Cape Town, scenic helicopter flight Cape Town, superyacht charter Cape Town, yacht hire V&A Waterfront, luxury car fleet Cape Town, executive transfers South Africa, corporate roadshow transport, group transfers Sprinter, luxury Winelands day trip, chauffeur Cape Town price per day, book a chauffeur Cape Town, chauffeur service near me Cape Town, luxury transfer Winelands, airport chauffeur Camps Bay, chauffeur for wedding Cape Town price, Maybach V-Class Cape Town, Maybach V Class chauffeur Cape Town, Maybach V-Class hire Cape Town, Maybach V-Class with driver Cape Town, luxury V-Class chauffeur Cape Town, VIP van hire Cape Town, luxury chauffeur van Cape Town, chauffeur van with TV Cape Town, chauffeur vehicle with massage seats Cape Town, reclining seats chauffeur Cape Town, Maybach V-Class airport transfer Cape Town, Maybach V-Class Camps Bay, Maybach V-Class V&A Waterfront, Maybach V-Class Clifton, Maybach V-Class wine tour Stellenbosch, Maybach V-Class Franschhoek chauffeur, Maybach V-Class day rate Cape Town, luxury family chauffeur Cape Town, executive van transfer Cape Town, ${vehicleSearchKeywords(vehicles)}`}
@@ -197,7 +197,7 @@ const Travel = () => {
       <Nav />
       <PageHero
         eyebrow="Chauffeur & Fleet · Cape Town, Jets, Helicopters & Yachts"
-        title="Luxury Chauffeur Services in Cape Town"
+        title="Chauffeur Service in Cape Town"
         subtitle="A private, NDA-bound chauffeur and the vehicle of your choice across Cape Town — V&A Waterfront, Camps Bay, Clifton, Bantry Bay, Sea Point, Atlantic Seaboard, City Bowl, Stellenbosch and Franschhoek — by the hour, the day, or across our signature 7-day itinerary at 10% off. Jets, helicopters and yachts under the same concierge."
         videoSrc={heroVideo.url}
       />
@@ -594,6 +594,28 @@ const Travel = () => {
             </Link>
             .
           </p>
+        </div>
+      </section>
+
+      <section className="bg-surface-deep py-20 md:py-24 border-t border-border/40">
+        <div className="max-w-6xl mx-auto px-6">
+          <p className="eyebrow">How it works · Private driver Cape Town</p>
+          <h2 className="font-serif text-3xl md:text-4xl mt-4 text-foreground">Ways to book your chauffeur in Cape Town.</h2>
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {[
+              { t: "Private driver for the day", d: "One chauffeur and one vehicle reserved for you from morning to evening — meetings, beaches, Table Mountain and dinner reservations, on your schedule.", to: "#chauffeur-enquiry", l: "Request a full day" },
+              { t: "Multi-day & weekly chauffeur", d: "The same driver for your whole stay in Cape Town, the Winelands or the Garden Route, with our signature 7-day itinerary at 10% off.", to: "/tours", l: "See private tours" },
+              { t: "Airport transfers", d: "Meet and greet at Cape Town International with luggage handling to the V&A Waterfront, Camps Bay, Clifton, Constantia or Stellenbosch.", to: "/airport-transfers", l: "Plan a transfer" },
+            ].map((c) => (
+              <div key={c.t} className="border border-border/40 bg-background/40 p-6">
+                <h3 className="font-serif text-2xl text-foreground">{c.t}</h3>
+                <p className="mt-3 text-sm text-muted-foreground leading-relaxed">{c.d}</p>
+                {c.to.startsWith("#")
+                  ? <a href={c.to} className="mt-5 inline-block text-xs uppercase tracking-[0.22em] text-gold hover:underline">{c.l}</a>
+                  : <Link to={c.to} className="mt-5 inline-block text-xs uppercase tracking-[0.22em] text-gold hover:underline">{c.l}</Link>}
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
