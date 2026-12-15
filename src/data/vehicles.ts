@@ -26,6 +26,9 @@ import rrSide from "@/assets/vehicles/autobiography-svrm-side.jpg.asset.json";
 import rrFrontCabin from "@/assets/vehicles/autobiography-svrm-front-cabin.jpg.asset.json";
 import rrRearDoor from "@/assets/vehicles/autobiography-svrm-rear-door.jpg.asset.json";
 import rrRearSeats from "@/assets/vehicles/autobiography-svrm-rear-seats.jpg.asset.json";
+import rrsFront from "@/assets/vehicles/rrsport-svrm-front.jpg.asset.json";
+import rrsSeats from "@/assets/vehicles/rrsport-svrm-seats.jpg.asset.json";
+import rrsWheel from "@/assets/vehicles/rrsport-svrm-wheel.jpg.asset.json";
 import rrsport from "@/assets/vehicles/rrsport-refreshed-4k.jpg.asset.json";
 import cayenne from "@/assets/vehicles/cayenne.jpg";
 import bentayga from "@/assets/vehicles/bentayga.jpg";
@@ -91,7 +94,14 @@ export const vehicles: Vehicle[] = [
     ],
   },
   { slug: "mercedes-gls", name: "Mercedes-Benz GLS", tagline: "Generous space, first-class everywhere.", fromZAR: 14000, image: gls, tier: "Premium SUV", selfDrive: false },
-  { slug: "range-rover-sport", name: "Range Rover Sport", tagline: "Athletic Range, dynamic stance.", fromZAR: 10500, rentalZAR: 7800, image: rrsport.url, tier: "Premium SUV", selfDrive: true },
+  { slug: "range-rover-sport", name: "Range Rover Sport", tagline: "Athletic Range, dynamic stance.", fromZAR: 10500, rentalZAR: 7800, image: rrsFront.url, tier: "Premium SUV", selfDrive: true,
+    gallery: [
+      { src: rrsFront.url, fullSrc: rrsFront.url, alt: "Black Range Rover Sport with SVRM GROUP number plate on a Cape Town coastal road" },
+      { src: rrsSeats.url, fullSrc: rrsSeats.url, alt: "Range Rover Sport front cabin in black leather at sunset" },
+      { src: rrsWheel.url, fullSrc: rrsWheel.url, alt: "Range Rover Sport steering wheel and dashboard" },
+      { src: rrsport.url, fullSrc: rrsport.url, alt: "Range Rover Sport" },
+    ],
+  },
   { slug: "porsche-cayenne", name: "Porsche Cayenne", tagline: "Sport SUV with a Stuttgart accent.", fromZAR: 9500, rentalZAR: 8900, image: cayenne, tier: "Premium SUV", selfDrive: true },
   { slug: "bmw-x5", name: "BMW X5", tagline: "Family-sized, executive-grade.", fromZAR: 8500, rentalZAR: 7500, image: x5Side.url, tier: "Premium SUV", selfDrive: true,
     gallery: [
