@@ -10,6 +10,7 @@ import StaffAssigner, { type PendingAssignment } from "@/components/svrm/StaffAs
 import BookingExpenses from "@/components/svrm/BookingExpenses";
 import PhoneField from "@/components/svrm/PhoneField";
 import { countryLabel } from "@/lib/countryCodes";
+import { enquiryToBookingDraft } from "@/lib/enquiryToBooking";
 
 
 type Status = "draft" | "sent" | "deposit_paid" | "confirmed" | "completed" | "cancelled";
@@ -99,6 +100,21 @@ const AdminManualBookings = () => {
   };
 
   useEffect(() => { load(); }, []);
+
+  // Prefill the new-booking form from an enquiry (?fromEnquiry=<id>) so prices and dates can be edited before saving.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("fromEnquiry");
+    if (!id) return;
+    supabase.from("enquiries").select("*").eq("id", id).maybeSingle().then(({ data, error }) => {
+      if (error || !data) return toast.error("Could not load that enquiry");
+      const d = enquiryToBookingDraft(data as any);
+      setEditingId(null);
+      setForm((f) => ({ ...f, client_name: d.client_name, client_email: d.client_email, client_phone: d.client_phone, currency: d.currency, start_date: d.start_date, end_date: d.end_date, notes: d.notes, total_override: "", quoted_total: "" }));
+      setItems(d.items);
+      setShowForm(true);
+      window.scrollTo({ top: 0 });
+    });
+  }, []);
 
   const itemsTotal = items.reduce((s, i) => s + (Number(i.amount) || 0), 0);
   // Total due can be overridden manually; otherwise it follows the line items.

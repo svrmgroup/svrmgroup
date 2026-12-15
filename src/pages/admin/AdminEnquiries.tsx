@@ -6,6 +6,9 @@ import { countryLabel } from "@/lib/countryCodes";
 import EnquiryPipeline, { type EnquiryRow } from "@/components/admin/EnquiryPipeline";
 import WhatsAppReferences from "@/components/admin/WhatsAppReferences";
 import { buildImportCsv } from "@/lib/enquiryTracking";
+import { useNavigate } from "react-router-dom";
+import { enquiryToBookingDraft } from "@/lib/enquiryToBooking";
+import { buildConfirmationMessage } from "@/lib/confirmationMessage";
 
 
 type Status = "new" | "in_progress" | "done" | "archived";
@@ -40,6 +43,25 @@ const AdminEnquiries = () => {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<Status | "all">("all");
   const [openId, setOpenId] = useState<string | null>(null);
+
+  const navigate = useNavigate();
+
+  // Saves the enquiry straight into Manual bookings as a draft, using its details as they are.
+  const quickBook = async (r: Row) => {
+    if (!confirm(`Save ${r.name}'s request as a manual booking?`)) return;
+    const d = enquiryToBookingDraft(r as any);
+    const subtotal = d.items.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+    const { data: userData } = await supabase.auth.getUser();
+    const { data, error } = await supabase.from("manual_bookings").insert({
+      client_name: d.client_name, client_email: d.client_email || null, client_phone: d.client_phone || null,
+      currency: d.currency, line_items: d.items as any, subtotal, deposit_amount: 0, amount_paid: 0, balance_due: subtotal,
+      start_date: d.start_date || null, end_date: d.end_date || null, notes: d.notes || null, created_by: userData.user?.id,
+    } as any).select().single();
+    if (error) return toast.error(error.message);
+    const msg = buildConfirmationMessage({ booking_code: data.booking_code, client_name: data.client_name, currency: data.currency, line_items: d.items, subtotal, deposit_amount: 0, amount_paid: 0, balance_due: subtotal, start_date: data.start_date, end_date: data.end_date, notes: data.notes } as any);
+    await supabase.from("manual_bookings").update({ confirmation_message: msg }).eq("id", data.id);
+    toast.success(`Booking ${data.booking_code} saved`, { action: { label: "Open", onClick: () => navigate(`/admin/manual?open=${data.id}`) } });
+  };
 
   const load = async () => {
     setLoading(true);
@@ -229,7 +251,17 @@ const AdminEnquiries = () => {
                       />
                     </label>
 
-                    <div className="flex justify-end">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex flex-wrap gap-2">
+                        <button onClick={() => navigate(`/admin/manual?fromEnquiry=${r.id}`)}
+                          className="px-3 py-2 bg-primary text-primary-foreground text-[10px] uppercase tracking-[0.22em] hover:opacity-90">
+                          Create booking (edit first)
+                        </button>
+                        <button onClick={() => quickBook(r)}
+                          className="px-3 py-2 border border-primary/50 text-gold text-[10px] uppercase tracking-[0.22em] hover:bg-primary hover:text-primary-foreground">
+                          Save as booking now
+                        </button>
+                      </div>
                       <button
                         onClick={() => remove(r.id)}
                         className="flex items-center gap-2 text-xs text-destructive hover:underline"
