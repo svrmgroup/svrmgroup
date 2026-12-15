@@ -20,6 +20,7 @@ import x5Rear from "@/assets/vehicles/bmwx5-svrm-rear-seats.jpg.asset.json";
 import b5Rear from "@/assets/vehicles/bmw5-svrm-rear.jpg.asset.json";
 import b5Side from "@/assets/vehicles/bmw5-svrm-side.jpg.asset.json";
 import b5Cabin from "@/assets/vehicles/bmw5-svrm-front-cabin.jpg.asset.json";
+import sRearCabin from "@/assets/vehicles/sclass-svrm-rear-cabin.jpg.asset.json";
 import rangerover from "@/assets/vehicles/autobiography-svrm-front.jpg.asset.json";
 import rrSide from "@/assets/vehicles/autobiography-svrm-side.jpg.asset.json";
 import rrFrontCabin from "@/assets/vehicles/autobiography-svrm-front-cabin.jpg.asset.json";
@@ -103,7 +104,12 @@ export const vehicles: Vehicle[] = [
   },
 
   // Executive
-  { slug: "mercedes-s-class", name: "Mercedes-Benz S-Class", tagline: "The benchmark sedan, chauffeured.", fromZAR: 18000, image: sclass, tier: "Executive", selfDrive: false },
+  { slug: "mercedes-s-class", name: "Mercedes-Benz S-Class", tagline: "The benchmark sedan, chauffeured.", fromZAR: 18000, image: sclass, tier: "Executive", selfDrive: false,
+    gallery: [
+      { src: sclass, fullSrc: sclass, alt: "Mercedes-Benz S-Class with SVRM GROUP number plate" },
+      { src: sRearCabin.url, fullSrc: sRearCabin.url, alt: "Rear cabin in cognac quilted leather with reclining seats" },
+    ],
+  },
   { slug: "bmw-7-series", name: "BMW 7 Series", tagline: "Executive transfer, understated.", fromZAR: 14500, rentalZAR: 3500, image: bmw7.url, tier: "Executive", selfDrive: true },
   { slug: "mercedes-v-class", name: "Mercedes V-Class", tagline: "Up to seven, in lounge comfort.", fromZAR: 9000, image: vclass, tier: "Executive", selfDrive: false },
   { slug: "hyundai-staria", name: "Hyundai Staria", tagline: "Futuristic people-mover for groups up to nine.", fromZAR: 4800, rentalZAR: 3200, image: staria, tier: "Executive", selfDrive: true },
