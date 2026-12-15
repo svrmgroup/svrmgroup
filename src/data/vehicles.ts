@@ -13,6 +13,10 @@ import sclass from "@/assets/vehicles/sclass-svrm.jpg";
 import maybach from "@/assets/vehicles/maybach-refreshed-4k.jpg.asset.json";
 import vclass from "@/assets/vehicles/vclass.jpg";
 import staria from "@/assets/vehicles/staria.jpg";
+import x5Side from "@/assets/vehicles/bmwx5-svrm-side.jpg.asset.json";
+import x5Cabin from "@/assets/vehicles/bmwx5-svrm-front-cabin.jpg.asset.json";
+import x5Sunroof from "@/assets/vehicles/bmwx5-svrm-sunroof.jpg.asset.json";
+import x5Rear from "@/assets/vehicles/bmwx5-svrm-rear-seats.jpg.asset.json";
 import rangerover from "@/assets/vehicles/autobiography-svrm-front.jpg.asset.json";
 import rrSide from "@/assets/vehicles/autobiography-svrm-side.jpg.asset.json";
 import rrFrontCabin from "@/assets/vehicles/autobiography-svrm-front-cabin.jpg.asset.json";
@@ -85,7 +89,15 @@ export const vehicles: Vehicle[] = [
   { slug: "mercedes-gls", name: "Mercedes-Benz GLS", tagline: "Generous space, first-class everywhere.", fromZAR: 14000, image: gls, tier: "Premium SUV", selfDrive: false },
   { slug: "range-rover-sport", name: "Range Rover Sport", tagline: "Athletic Range, dynamic stance.", fromZAR: 10500, rentalZAR: 7800, image: rrsport.url, tier: "Premium SUV", selfDrive: true },
   { slug: "porsche-cayenne", name: "Porsche Cayenne", tagline: "Sport SUV with a Stuttgart accent.", fromZAR: 9500, rentalZAR: 8900, image: cayenne, tier: "Premium SUV", selfDrive: true },
-  { slug: "bmw-x5", name: "BMW X5", tagline: "Family-sized, executive-grade.", fromZAR: 8500, rentalZAR: 7500, image: bmwx5Extra.url, tier: "Premium SUV", selfDrive: true },
+  { slug: "bmw-x5", name: "BMW X5", tagline: "Family-sized, executive-grade.", fromZAR: 8500, rentalZAR: 7500, image: x5Side.url, tier: "Premium SUV", selfDrive: true,
+    gallery: [
+      { src: x5Side.url, fullSrc: x5Side.url, alt: "Black BMW X5 with SVRM GROUP number plate at sunset beneath the Twelve Apostles" },
+      { src: bmwx5Extra.url, fullSrc: bmwx5Extra.url, alt: "BMW X5 on the Cape Town coast" },
+      { src: x5Cabin.url, fullSrc: x5Cabin.url, alt: "Black quilted leather front cabin with Table Mountain view" },
+      { src: x5Sunroof.url, fullSrc: x5Sunroof.url, alt: "Panoramic sunroof framing the mountains" },
+      { src: x5Rear.url, fullSrc: x5Rear.url, alt: "Rear seats in black quilted leather" },
+    ],
+  },
 
   // Executive
   { slug: "mercedes-s-class", name: "Mercedes-Benz S-Class", tagline: "The benchmark sedan, chauffeured.", fromZAR: 18000, image: sclass, tier: "Executive", selfDrive: false },

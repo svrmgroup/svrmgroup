@@ -141,7 +141,7 @@ export const LISTING_ROUTES: { path: string; title: string; description: string;
   "description": "BMW X5 with a private chauffeur in Cape Town. Up to 4 passengers. From R8,500 / day. Check availability on WhatsApp.",
   "heading": "BMW X5 — With private chauffeur, Cape Town",
   "summary": "Family-sized, executive-grade. Book the BMW X5 with a private SVRM chauffeur in Cape Town — by the hour, the day or across your stay. Why choose the BMW X5? Family-sized, executive-grade. With a private SVRM chauffeur, you get comfort and reliability without the logistics. Suits: Families and executives who want SUV space with a refined ride.",
-  "image": "https://svrm.group/__l5e/assets-v1/6448a0a0-ea06-4da8-9c6c-796a1a657c92/bmwx5-gallery-4k.jpg"
+  "image": "https://svrm.group/__l5e/assets-v1/3c58c985-71a6-429d-8691-6aec2de9ae79/bmwx5-svrm-side.jpg"
  },
  {
   "path": "/rentals/bmw-x5",
@@ -149,7 +149,7 @@ export const LISTING_ROUTES: { path: string; title: string; description: string;
   "description": "BMW X5 self-drive rental in Cape Town. Up to 4 passengers incl. driver. On enquiry. Check availability on WhatsApp.",
   "heading": "BMW X5 — Self-drive rental, Cape Town",
   "summary": "Family-sized, executive-grade. Hire the BMW X5 as a self-drive rental in Cape Town, delivered to your door. Why choose the BMW X5? Family-sized, executive-grade. You get comfort and reliability without the logistics. Suits: Families and executives who want SUV space with a refined ride.",
-  "image": "https://svrm.group/__l5e/assets-v1/6448a0a0-ea06-4da8-9c6c-796a1a657c92/bmwx5-gallery-4k.jpg"
+  "image": "https://svrm.group/__l5e/assets-v1/3c58c985-71a6-429d-8691-6aec2de9ae79/bmwx5-svrm-side.jpg"
  },
  {
   "path": "/chauffeur/mercedes-s-class",
