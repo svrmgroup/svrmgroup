@@ -215,7 +215,7 @@ export const LISTING_ROUTES: { path: string; title: string; description: string;
   "description": "BMW 5 Series with a private chauffeur in Cape Town. Up to 3 passengers. From R7,200 / day. Check availability on WhatsApp.",
   "heading": "BMW 5 Series — With private chauffeur, Cape Town",
   "summary": "The dynamic executive. Book the BMW 5 Series with a private SVRM chauffeur in Cape Town — by the hour, the day or across your stay. Why choose the BMW 5 Series? The dynamic executive. With a private SVRM chauffeur, you get comfort and reliability without the logistics. Suits: Business travel, airport transfers and evenings out.",
-  "image": "https://svrm.group/__l5e/assets-v1/d9c7911f-1922-4024-8c9d-096e5274fb44/bmw5-refreshed-4k.jpg"
+  "image": "https://svrm.group/__l5e/assets-v1/bf295860-8c64-44d9-b136-9a9cefe67eca/bmw5-svrm-rear.jpg"
  },
  {
   "path": "/rentals/bmw-5-series",
@@ -223,7 +223,7 @@ export const LISTING_ROUTES: { path: string; title: string; description: string;
   "description": "BMW 5 Series self-drive rental in Cape Town. Up to 3 passengers incl. driver. On enquiry. Check availability on WhatsApp.",
   "heading": "BMW 5 Series — Self-drive rental, Cape Town",
   "summary": "The dynamic executive. Hire the BMW 5 Series as a self-drive rental in Cape Town, delivered to your door. Why choose the BMW 5 Series? The dynamic executive. You get comfort and reliability without the logistics. Suits: Business travel, airport transfers and evenings out.",
-  "image": "https://svrm.group/__l5e/assets-v1/d9c7911f-1922-4024-8c9d-096e5274fb44/bmw5-refreshed-4k.jpg"
+  "image": "https://svrm.group/__l5e/assets-v1/bf295860-8c64-44d9-b136-9a9cefe67eca/bmw5-svrm-rear.jpg"
  },
  {
   "path": "/chauffeur/bmw-x3",

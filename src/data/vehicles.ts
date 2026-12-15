@@ -17,6 +17,9 @@ import x5Side from "@/assets/vehicles/bmwx5-svrm-side.jpg.asset.json";
 import x5Cabin from "@/assets/vehicles/bmwx5-svrm-front-cabin.jpg.asset.json";
 import x5Sunroof from "@/assets/vehicles/bmwx5-svrm-sunroof.jpg.asset.json";
 import x5Rear from "@/assets/vehicles/bmwx5-svrm-rear-seats.jpg.asset.json";
+import b5Rear from "@/assets/vehicles/bmw5-svrm-rear.jpg.asset.json";
+import b5Side from "@/assets/vehicles/bmw5-svrm-side.jpg.asset.json";
+import b5Cabin from "@/assets/vehicles/bmw5-svrm-front-cabin.jpg.asset.json";
 import rangerover from "@/assets/vehicles/autobiography-svrm-front.jpg.asset.json";
 import rrSide from "@/assets/vehicles/autobiography-svrm-side.jpg.asset.json";
 import rrFrontCabin from "@/assets/vehicles/autobiography-svrm-front-cabin.jpg.asset.json";
@@ -105,7 +108,14 @@ export const vehicles: Vehicle[] = [
   { slug: "mercedes-v-class", name: "Mercedes V-Class", tagline: "Up to seven, in lounge comfort.", fromZAR: 9000, image: vclass, tier: "Executive", selfDrive: false },
   { slug: "hyundai-staria", name: "Hyundai Staria", tagline: "Futuristic people-mover for groups up to nine.", fromZAR: 4800, rentalZAR: 3200, image: staria, tier: "Executive", selfDrive: true },
   { slug: "mercedes-e-class", name: "Mercedes-Benz E-Class", tagline: "Executive sedan, quietly capable.", fromZAR: 7500, rentalZAR: 4000, image: eclass, tier: "Executive", selfDrive: true },
-  { slug: "bmw-5-series", name: "BMW 5 Series", tagline: "The dynamic executive.", fromZAR: 7200, rentalZAR: 3200, image: bmw5.url, tier: "Executive", selfDrive: true },
+  { slug: "bmw-5-series", name: "BMW 5 Series", tagline: "The dynamic executive.", fromZAR: 7200, rentalZAR: 3200, image: b5Rear.url, tier: "Executive", selfDrive: true,
+    gallery: [
+      { src: b5Rear.url, fullSrc: b5Rear.url, alt: "BMW 5 Series with SVRM GROUP number plate at sunset" },
+      { src: b5Side.url, fullSrc: b5Side.url, alt: "Side profile at sunset beneath the Twelve Apostles" },
+      { src: b5Cabin.url, fullSrc: b5Cabin.url, alt: "Front cabin with Table Mountain view" },
+      { src: bmw5.url, fullSrc: bmw5.url, alt: "BMW 5 Series on the Cape Town coast" },
+    ],
+  },
 
   // Everyday
   { slug: "bmw-x3", name: "BMW X3", tagline: "Compact SUV, dialled in.", fromZAR: 4500, rentalZAR: 3000, image: bmwx3Extra.url, tier: "Everyday", selfDrive: true },
