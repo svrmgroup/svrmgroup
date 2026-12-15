@@ -1,14 +1,14 @@
 import x3 from "../assets/vehicles/bmwx3-gallery-4k.jpg.asset.json";
-import x5 from "../assets/vehicles/bmwx5-svrm-side.jpg.asset.json";
+import x5 from "../assets/vehicles/bmwx5-gallery-4k.jpg.asset.json";
 import sprinter from "../assets/vehicles/sprinter-gallery-4k.jpg.asset.json";
 import cullinan from "../assets/vehicles/cullinan-gallery-4k.jpg.asset.json";
 import phantom from "../assets/vehicles/phantom-refreshed-4k.jpg.asset.json";
 import phantomCabin from "../assets/vehicles/phantom-gallery-4k.jpg.asset.json";
 import autobiography from "../assets/vehicles/autobiography-svrm-front.jpg.asset.json";
 import sport from "../assets/vehicles/rrsport-svrm-front-clean.jpg.asset.json";
-import maybach from "../assets/vehicles/maybachs-svrm-side.jpg.asset.json";
+import maybach from "../assets/vehicles/maybach-refreshed-4k.jpg.asset.json";
 import bmw7 from "../assets/vehicles/bmw7-refreshed-4k.jpg.asset.json";
-import bmw5 from "../assets/vehicles/bmw5-svrm-rear.jpg.asset.json";
+import bmw5 from "../assets/vehicles/bmw5-refreshed-4k.jpg.asset.json";
 
 // Only stable, published asset URLs belong in crawler-facing image discovery.
 export const fleetSearchImages = [

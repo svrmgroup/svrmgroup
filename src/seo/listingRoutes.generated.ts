@@ -15,7 +15,7 @@ export const LISTING_ROUTES: { path: string; title: string; description: string;
   "description": "Mercedes-Maybach S-Class with a private chauffeur in Cape Town. Up to 3 passengers. From R22,000 / day. Check availability on WhatsApp.",
   "heading": "Mercedes-Maybach S-Class — With private chauffeur, Cape Town",
   "summary": "Step into the Mercedes-Maybach S-Class and leave the world outside. Sink into generous rear-seat comfort, settle into the quiet of the cabin and let Cape Town unfold beyond your window. With your private SVRM chauffeur at the wheel, every journey becomes a moment to unwind — arriving refreshed, composed and ready for whatever awaits. Why choose the Mercedes-Maybach S-Class? It is the most restful rear seat in the fleet — quiet, generous and made for arriving composed. Suits: Couples, honeymoons, anniversaries, evenings out and executive travel.",
-  "image": "https://svrm.group/__l5e/assets-v1/d8e3c485-036a-4095-be11-98c993ce581e/maybachs-svrm-side.jpg"
+  "image": "https://svrm.group/__l5e/assets-v1/c5a395d3-813a-4224-bb18-8650eebdc52e/maybach-refreshed-4k.jpg"
  },
  {
   "path": "/chauffeur/maybach-v-class",
@@ -141,7 +141,7 @@ export const LISTING_ROUTES: { path: string; title: string; description: string;
   "description": "BMW X5 with a private chauffeur in Cape Town. Up to 4 passengers. From R8,500 / day. Check availability on WhatsApp.",
   "heading": "BMW X5 — With private chauffeur, Cape Town",
   "summary": "Family-sized, executive-grade. Book the BMW X5 with a private SVRM chauffeur in Cape Town — by the hour, the day or across your stay. Why choose the BMW X5? Family-sized, executive-grade. With a private SVRM chauffeur, you get comfort and reliability without the logistics. Suits: Families and executives who want SUV space with a refined ride.",
-  "image": "https://svrm.group/__l5e/assets-v1/3c58c985-71a6-429d-8691-6aec2de9ae79/bmwx5-svrm-side.jpg"
+  "image": "https://svrm.group/__l5e/assets-v1/6448a0a0-ea06-4da8-9c6c-796a1a657c92/bmwx5-gallery-4k.jpg"
  },
  {
   "path": "/rentals/bmw-x5",
@@ -149,7 +149,7 @@ export const LISTING_ROUTES: { path: string; title: string; description: string;
   "description": "BMW X5 self-drive rental in Cape Town. Up to 4 passengers incl. driver. On enquiry. Check availability on WhatsApp.",
   "heading": "BMW X5 — Self-drive rental, Cape Town",
   "summary": "Family-sized, executive-grade. Hire the BMW X5 as a self-drive rental in Cape Town, delivered to your door. Why choose the BMW X5? Family-sized, executive-grade. You get comfort and reliability without the logistics. Suits: Families and executives who want SUV space with a refined ride.",
-  "image": "https://svrm.group/__l5e/assets-v1/3c58c985-71a6-429d-8691-6aec2de9ae79/bmwx5-svrm-side.jpg"
+  "image": "https://svrm.group/__l5e/assets-v1/6448a0a0-ea06-4da8-9c6c-796a1a657c92/bmwx5-gallery-4k.jpg"
  },
  {
   "path": "/chauffeur/mercedes-s-class",
@@ -216,7 +216,7 @@ export const LISTING_ROUTES: { path: string; title: string; description: string;
   "description": "BMW 5 Series with a private chauffeur in Cape Town. Up to 3 passengers. From R7,200 / day. Check availability on WhatsApp.",
   "heading": "BMW 5 Series — With private chauffeur, Cape Town",
   "summary": "The dynamic executive. Book the BMW 5 Series with a private SVRM chauffeur in Cape Town — by the hour, the day or across your stay. Why choose the BMW 5 Series? The dynamic executive. With a private SVRM chauffeur, you get comfort and reliability without the logistics. Suits: Business travel, airport transfers and evenings out.",
-  "image": "https://svrm.group/__l5e/assets-v1/bf295860-8c64-44d9-b136-9a9cefe67eca/bmw5-svrm-rear.jpg"
+  "image": "https://svrm.group/__l5e/assets-v1/d9c7911f-1922-4024-8c9d-096e5274fb44/bmw5-refreshed-4k.jpg"
  },
  {
   "path": "/rentals/bmw-5-series",
@@ -224,7 +224,7 @@ export const LISTING_ROUTES: { path: string; title: string; description: string;
   "description": "BMW 5 Series self-drive rental in Cape Town. Up to 3 passengers incl. driver. On enquiry. Check availability on WhatsApp.",
   "heading": "BMW 5 Series — Self-drive rental, Cape Town",
   "summary": "The dynamic executive. Hire the BMW 5 Series as a self-drive rental in Cape Town, delivered to your door. Why choose the BMW 5 Series? The dynamic executive. You get comfort and reliability without the logistics. Suits: Business travel, airport transfers and evenings out.",
-  "image": "https://svrm.group/__l5e/assets-v1/bf295860-8c64-44d9-b136-9a9cefe67eca/bmw5-svrm-rear.jpg"
+  "image": "https://svrm.group/__l5e/assets-v1/d9c7911f-1922-4024-8c9d-096e5274fb44/bmw5-refreshed-4k.jpg"
  },
  {
   "path": "/chauffeur/bmw-x3",

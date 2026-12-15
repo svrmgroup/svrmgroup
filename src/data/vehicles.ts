@@ -8,6 +8,10 @@ import phantom from "@/assets/vehicles/phantom-refreshed-4k.jpg.asset.json";
 import g63 from "@/assets/vehicles/g63.jpg";
 import gls from "@/assets/vehicles/gls.jpg";
 import bmw7 from "@/assets/vehicles/bmw7-refreshed-4k.jpg.asset.json";
+import b7Side from "@/assets/vehicles/bmw7-svrm-side.jpg.asset.json";
+import b7Cabin from "@/assets/vehicles/bmw7-svrm-cabin.jpg.asset.json";
+import b7Rear from "@/assets/vehicles/bmw7-svrm-rear.jpg.asset.json";
+import b7Screen from "@/assets/vehicles/bmw7-svrm-screen.jpg.asset.json";
 import urus from "@/assets/vehicles/urus.jpg";
 import sclass from "@/assets/vehicles/sclass-svrm.jpg";
 import mbsSide from "@/assets/vehicles/maybachs-svrm-side.jpg.asset.json";
@@ -73,13 +77,13 @@ export interface Vehicle {
 export const vehicles: Vehicle[] = [
   // Signature — flagship first
   { slug: "rolls-royce-phantom", name: "Rolls-Royce Phantom", tagline: PHANTOM_DESCRIPTION, fromZAR: 40000, image: phantom.url, tier: "Signature", selfDrive: false, gallery: [{ src: phantom.url, fullSrc: phantom.url, alt: "Current exterior photo" }, { src: phantomExtra.url, fullSrc: phantomExtra.url, alt: "Cream leather cabin with coach doors open" }] },
-  { slug: "mercedes-maybach-s-class", name: "Mercedes-Maybach S-Class", tagline: "Quiet luxury, generous rear-seat comfort and time to unwind — arrive refreshed with your private chauffeur.", fromZAR: 22000, image: mbsSide.url, tier: "Signature", selfDrive: false,
+  { slug: "mercedes-maybach-s-class", name: "Mercedes-Maybach S-Class", tagline: "Quiet luxury, generous rear-seat comfort and time to unwind — arrive refreshed with your private chauffeur.", fromZAR: 22000, image: maybach.url, tier: "Signature", selfDrive: false,
     gallery: [
+      { src: maybach.url, fullSrc: maybach.url, alt: "Mercedes-Maybach S-Class front with SVRM GROUP number plate" },
       { src: mbsSide.url, fullSrc: mbsSide.url, alt: "Two-tone Mercedes-Maybach S-Class on the Cape Town coast at sunset" },
       { src: mbsRear.url, fullSrc: mbsRear.url, alt: "Maybach rear seats in quilted cream leather with Maybach cushions" },
       { src: mbsLounge.url, fullSrc: mbsLounge.url, alt: "Maybach S-Class rear cabin at the SVRM GROUP lounge" },
       { src: mbsCabin.url, fullSrc: mbsCabin.url, alt: "Maybach S-Class front cabin in cream and brown leather" },
-      { src: maybach.url, fullSrc: maybach.url, alt: "Mercedes-Maybach S-Class" },
     ],
   },
   { slug: "maybach-v-class", name: "Maybach V-Class", tagline: "Your private lounge across Cape Town — unwind in reclining massage seats, enjoy onboard TV and travel in quilted-leather comfort with your own chauffeur.", fromZAR: 20000, image: maybachVExterior.url, tier: "Signature", selfDrive: false,
@@ -115,10 +119,10 @@ export const vehicles: Vehicle[] = [
     ],
   },
   { slug: "porsche-cayenne", name: "Porsche Cayenne", tagline: "Sport SUV with a Stuttgart accent.", fromZAR: 9500, rentalZAR: 8900, image: cayenne, tier: "Premium SUV", selfDrive: true },
-  { slug: "bmw-x5", name: "BMW X5", tagline: "Family-sized, executive-grade.", fromZAR: 8500, rentalZAR: 7500, image: x5Side.url, tier: "Premium SUV", selfDrive: true,
+  { slug: "bmw-x5", name: "BMW X5", tagline: "Family-sized, executive-grade.", fromZAR: 8500, rentalZAR: 7500, image: bmwx5Extra.url, tier: "Premium SUV", selfDrive: true,
     gallery: [
+      { src: bmwx5Extra.url, fullSrc: bmwx5Extra.url, alt: "BMW X5 front with SVRM GROUP number plate on the Cape Town coast" },
       { src: x5Side.url, fullSrc: x5Side.url, alt: "Black BMW X5 with SVRM GROUP number plate at sunset beneath the Twelve Apostles" },
-      { src: bmwx5Extra.url, fullSrc: bmwx5Extra.url, alt: "BMW X5 on the Cape Town coast" },
       { src: x5Cabin.url, fullSrc: x5Cabin.url, alt: "Black quilted leather front cabin with Table Mountain view" },
       { src: x5Sunroof.url, fullSrc: x5Sunroof.url, alt: "Panoramic sunroof framing the mountains" },
       { src: x5Rear.url, fullSrc: x5Rear.url, alt: "Rear seats in black quilted leather" },
@@ -132,16 +136,24 @@ export const vehicles: Vehicle[] = [
       { src: sRearCabin.url, fullSrc: sRearCabin.url, alt: "Rear cabin in cognac quilted leather with reclining seats" },
     ],
   },
-  { slug: "bmw-7-series", name: "BMW 7 Series", tagline: "Executive transfer, understated.", fromZAR: 14500, rentalZAR: 3500, image: bmw7.url, tier: "Executive", selfDrive: true },
+  { slug: "bmw-7-series", name: "BMW 7 Series", tagline: "Executive transfer, understated.", fromZAR: 14500, rentalZAR: 3500, image: bmw7.url, tier: "Executive", selfDrive: true,
+    gallery: [
+      { src: bmw7.url, fullSrc: bmw7.url, alt: "BMW 7 Series front with SVRM GROUP number plate on the Cape Town coast" },
+      { src: b7Side.url, fullSrc: b7Side.url, alt: "BMW 7 Series side profile at sunset beneath the Twelve Apostles" },
+      { src: b7Cabin.url, fullSrc: b7Cabin.url, alt: "BMW 7 Series front cabin with ambient lighting and Table Mountain view" },
+      { src: b7Rear.url, fullSrc: b7Rear.url, alt: "BMW 7 Series rear seats with headrest cushions at sunset" },
+      { src: b7Screen.url, fullSrc: b7Screen.url, alt: "BMW 7 Series rear theatre screen" },
+    ],
+  },
   { slug: "mercedes-v-class", name: "Mercedes V-Class", tagline: "Up to seven, in lounge comfort.", fromZAR: 9000, image: vclass, tier: "Executive", selfDrive: false },
   { slug: "hyundai-staria", name: "Hyundai Staria", tagline: "Futuristic people-mover for groups up to nine.", fromZAR: 4800, rentalZAR: 3200, image: staria, tier: "Executive", selfDrive: true },
   { slug: "mercedes-e-class", name: "Mercedes-Benz E-Class", tagline: "Executive sedan, quietly capable.", fromZAR: 7500, rentalZAR: 4000, image: eclass, tier: "Executive", selfDrive: true },
-  { slug: "bmw-5-series", name: "BMW 5 Series", tagline: "The dynamic executive.", fromZAR: 7200, rentalZAR: 3200, image: b5Rear.url, tier: "Executive", selfDrive: true,
+  { slug: "bmw-5-series", name: "BMW 5 Series", tagline: "The dynamic executive.", fromZAR: 7200, rentalZAR: 3200, image: bmw5.url, tier: "Executive", selfDrive: true,
     gallery: [
+      { src: bmw5.url, fullSrc: bmw5.url, alt: "BMW 5 Series front with SVRM GROUP number plate on the Cape Town coast" },
       { src: b5Rear.url, fullSrc: b5Rear.url, alt: "BMW 5 Series with SVRM GROUP number plate at sunset" },
       { src: b5Side.url, fullSrc: b5Side.url, alt: "Side profile at sunset beneath the Twelve Apostles" },
       { src: b5Cabin.url, fullSrc: b5Cabin.url, alt: "Front cabin with Table Mountain view" },
-      { src: bmw5.url, fullSrc: bmw5.url, alt: "BMW 5 Series on the Cape Town coast" },
     ],
   },
 
