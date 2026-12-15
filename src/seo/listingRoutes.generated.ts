@@ -88,7 +88,7 @@ export const LISTING_ROUTES: { path: string; title: string; description: string;
   "description": "Range Rover Autobiography with a private chauffeur in Cape Town. Up to 4 passengers. From R20,000 / day. Check availability on WhatsApp.",
   "heading": "Range Rover Autobiography — With private chauffeur, Cape Town",
   "summary": "Quiet authority, every terrain. Book the Range Rover Autobiography with a private SVRM chauffeur in Cape Town — by the hour, the day or across your stay. Why choose the Range Rover Autobiography? Quiet authority, every terrain. With a private SVRM chauffeur, you get comfort and reliability without the logistics. Suits: VIP guests and executives who want quiet authority on any road.",
-  "image": "https://svrm.group/__l5e/assets-v1/89f584e2-e776-4c0c-93ea-2200724248e6/autobiography-refreshed-4k.jpg"
+  "image": "https://svrm.group/__l5e/assets-v1/25947d5c-6c60-4edf-857a-771b5c1ac242/autobiography-svrm-front.jpg"
  },
  {
   "path": "/rentals/range-rover-autobiography",
@@ -96,7 +96,7 @@ export const LISTING_ROUTES: { path: string; title: string; description: string;
   "description": "Range Rover Autobiography self-drive rental in Cape Town. Up to 4 passengers incl. driver. On enquiry. Check availability on WhatsApp.",
   "heading": "Range Rover Autobiography — Self-drive rental, Cape Town",
   "summary": "Quiet authority, every terrain. Hire the Range Rover Autobiography as a self-drive rental in Cape Town, delivered to your door. Why choose the Range Rover Autobiography? Quiet authority, every terrain. You get comfort and reliability without the logistics. Suits: VIP guests and executives who want quiet authority on any road.",
-  "image": "https://svrm.group/__l5e/assets-v1/89f584e2-e776-4c0c-93ea-2200724248e6/autobiography-refreshed-4k.jpg"
+  "image": "https://svrm.group/__l5e/assets-v1/25947d5c-6c60-4edf-857a-771b5c1ac242/autobiography-svrm-front.jpg"
  },
  {
   "path": "/chauffeur/mercedes-gls",

@@ -13,7 +13,11 @@ import sclass from "@/assets/vehicles/sclass-svrm.jpg";
 import maybach from "@/assets/vehicles/maybach-refreshed-4k.jpg.asset.json";
 import vclass from "@/assets/vehicles/vclass.jpg";
 import staria from "@/assets/vehicles/staria.jpg";
-import rangerover from "@/assets/vehicles/autobiography-refreshed-4k.jpg.asset.json";
+import rangerover from "@/assets/vehicles/autobiography-svrm-front.jpg.asset.json";
+import rrSide from "@/assets/vehicles/autobiography-svrm-side.jpg.asset.json";
+import rrFrontCabin from "@/assets/vehicles/autobiography-svrm-front-cabin.jpg.asset.json";
+import rrRearDoor from "@/assets/vehicles/autobiography-svrm-rear-door.jpg.asset.json";
+import rrRearSeats from "@/assets/vehicles/autobiography-svrm-rear-seats.jpg.asset.json";
 import rrsport from "@/assets/vehicles/rrsport-refreshed-4k.jpg.asset.json";
 import cayenne from "@/assets/vehicles/cayenne.jpg";
 import bentayga from "@/assets/vehicles/bentayga.jpg";
@@ -69,7 +73,15 @@ export const vehicles: Vehicle[] = [
 
   // Premium SUV
   { slug: "mercedes-amg-g63", name: "Mercedes-AMG G63", tagline: "The icon. Cape Town's roads, conquered.", fromZAR: 18000, rentalZAR: 16500, image: g63, tier: "Premium SUV", selfDrive: true },
-  { slug: "range-rover-autobiography", name: "Range Rover Autobiography", tagline: "Quiet authority, every terrain.", fromZAR: 20000, rentalZAR: 15500, image: rangerover.url, tier: "Premium SUV", selfDrive: true },
+  { slug: "range-rover-autobiography", name: "Range Rover Autobiography", tagline: "Quiet authority, every terrain.", fromZAR: 20000, rentalZAR: 15500, image: rangerover.url, tier: "Premium SUV", selfDrive: true,
+    gallery: [
+      { src: rangerover.url, fullSrc: rangerover.url, alt: "Black Range Rover Autobiography with SVRM GROUP number plate" },
+      { src: rrSide.url, fullSrc: rrSide.url, alt: "Side profile at sunset beneath the Twelve Apostles" },
+      { src: rrFrontCabin.url, fullSrc: rrFrontCabin.url, alt: "Cream leather front cabin" },
+      { src: rrRearDoor.url, fullSrc: rrRearDoor.url, alt: "Rear door open to cream leather seats" },
+      { src: rrRearSeats.url, fullSrc: rrRearSeats.url, alt: "Rear seats with centre armrest" },
+    ],
+  },
   { slug: "mercedes-gls", name: "Mercedes-Benz GLS", tagline: "Generous space, first-class everywhere.", fromZAR: 14000, image: gls, tier: "Premium SUV", selfDrive: false },
   { slug: "range-rover-sport", name: "Range Rover Sport", tagline: "Athletic Range, dynamic stance.", fromZAR: 10500, rentalZAR: 7800, image: rrsport.url, tier: "Premium SUV", selfDrive: true },
   { slug: "porsche-cayenne", name: "Porsche Cayenne", tagline: "Sport SUV with a Stuttgart accent.", fromZAR: 9500, rentalZAR: 8900, image: cayenne, tier: "Premium SUV", selfDrive: true },

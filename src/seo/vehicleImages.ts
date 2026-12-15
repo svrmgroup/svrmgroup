@@ -4,7 +4,7 @@ import sprinter from "../assets/vehicles/sprinter-gallery-4k.jpg.asset.json";
 import cullinan from "../assets/vehicles/cullinan-gallery-4k.jpg.asset.json";
 import phantom from "../assets/vehicles/phantom-refreshed-4k.jpg.asset.json";
 import phantomCabin from "../assets/vehicles/phantom-gallery-4k.jpg.asset.json";
-import autobiography from "../assets/vehicles/autobiography-refreshed-4k.jpg.asset.json";
+import autobiography from "../assets/vehicles/autobiography-svrm-front.jpg.asset.json";
 import sport from "../assets/vehicles/rrsport-refreshed-4k.jpg.asset.json";
 import maybach from "../assets/vehicles/maybach-refreshed-4k.jpg.asset.json";
 import bmw7 from "../assets/vehicles/bmw7-refreshed-4k.jpg.asset.json";
