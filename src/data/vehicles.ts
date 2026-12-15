@@ -30,7 +30,7 @@ import rrSide from "@/assets/vehicles/autobiography-svrm-side.jpg.asset.json";
 import rrFrontCabin from "@/assets/vehicles/autobiography-svrm-front-cabin.jpg.asset.json";
 import rrRearDoor from "@/assets/vehicles/autobiography-svrm-rear-door.jpg.asset.json";
 import rrRearSeats from "@/assets/vehicles/autobiography-svrm-rear-seats.jpg.asset.json";
-import rrsFront from "@/assets/vehicles/rrsport-svrm-front.jpg.asset.json";
+import rrsFront from "@/assets/vehicles/rrsport-svrm-front-clean.jpg.asset.json";
 import rrsSeats from "@/assets/vehicles/rrsport-svrm-seats.jpg.asset.json";
 import rrsWheel from "@/assets/vehicles/rrsport-svrm-wheel.jpg.asset.json";
 import rrsport from "@/assets/vehicles/rrsport-refreshed-4k.jpg.asset.json";

@@ -111,7 +111,7 @@ export const LISTING_ROUTES: { path: string; title: string; description: string;
   "description": "Range Rover Sport with a private chauffeur in Cape Town. Up to 4 passengers. From R10,500 / day. Check availability on WhatsApp.",
   "heading": "Range Rover Sport — With private chauffeur, Cape Town",
   "summary": "Athletic Range, dynamic stance. Book the Range Rover Sport with a private SVRM chauffeur in Cape Town — by the hour, the day or across your stay. Why choose the Range Rover Sport? Athletic Range, dynamic stance. With a private SVRM chauffeur, you get comfort and reliability without the logistics. Suits: Couples and small families who want a sporty, capable SUV.",
-  "image": "https://svrm.group/__l5e/assets-v1/b66a6602-5ec6-487d-ae1e-b22dd18dc87e/rrsport-svrm-front.jpg"
+  "image": "https://svrm.group/__l5e/assets-v1/7217cefe-e674-4964-9441-2ce823e179b0/rrsport-svrm-front-clean.jpg"
  },
  {
   "path": "/rentals/range-rover-sport",
@@ -119,7 +119,7 @@ export const LISTING_ROUTES: { path: string; title: string; description: string;
   "description": "Range Rover Sport self-drive rental in Cape Town. Up to 4 passengers incl. driver. On enquiry. Check availability on WhatsApp.",
   "heading": "Range Rover Sport — Self-drive rental, Cape Town",
   "summary": "Athletic Range, dynamic stance. Hire the Range Rover Sport as a self-drive rental in Cape Town, delivered to your door. Why choose the Range Rover Sport? Athletic Range, dynamic stance. You get comfort and reliability without the logistics. Suits: Couples and small families who want a sporty, capable SUV.",
-  "image": "https://svrm.group/__l5e/assets-v1/b66a6602-5ec6-487d-ae1e-b22dd18dc87e/rrsport-svrm-front.jpg"
+  "image": "https://svrm.group/__l5e/assets-v1/7217cefe-e674-4964-9441-2ce823e179b0/rrsport-svrm-front-clean.jpg"
  },
  {
   "path": "/chauffeur/porsche-cayenne",
