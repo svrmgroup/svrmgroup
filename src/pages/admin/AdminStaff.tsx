@@ -33,7 +33,7 @@ const StaffPhoto = ({ value, alt }: { value: string | null | undefined; alt: str
     setUrl(null);
     if (!path) return;
     let live = true;
-    supabase.storage.from("staff-photos").createSignedUrl(path, 60 * 60).then(({ data }) => {
+    supabase.storage.from("staff-photos").createSignedUrl(path, 120).then(({ data }) => {
       if (live) setUrl(data?.signedUrl ?? null);
     });
     return () => { live = false; };

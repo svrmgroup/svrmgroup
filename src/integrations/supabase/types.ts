@@ -1901,6 +1901,10 @@ export type Database = {
         Returns: boolean
       }
       is_listed_photo_path: { Args: { _path: string }; Returns: boolean }
+      listing_is_public: {
+        Args: { _kind: string; _slug: string }
+        Returns: boolean
+      }
       move_to_dlq: {
         Args: {
           dlq_name: string

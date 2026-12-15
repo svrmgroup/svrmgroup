@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { csvRow } from "@/lib/csvCell";
 import { supabase } from "@/integrations/supabase/client";
 import { Download } from "lucide-react";
 
@@ -107,11 +108,11 @@ const AdminPnL = () => {
       ["Summary", "Margin %", margin.toFixed(2)].join(","),
       "",
       "Expenses by category,,",
-      ...byCategory.map(([c, v]) => ["", c, v].join(",")),
+      ...byCategory.map(([c, v]) => csvRow(["", c, v])),
       "",
       "Per booking,,,",
       ["Code", "Client", "Booked", "Paid", "Expenses", "Profit"].join(","),
-      ...perBooking.map((b) => [b.booking_code, b.client_name, b.subtotal, b.paid, b.expenses, b.profit].join(",")),
+      ...perBooking.map((b) => csvRow([b.booking_code, b.client_name, b.subtotal, b.paid, b.expenses, b.profit])),
     ].join("\n");
     const blob = new Blob([lines], { type: "text/csv" });
     const a = document.createElement("a");

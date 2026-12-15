@@ -92,6 +92,13 @@
       "when": 1796241487064,
       "tag": "0012_public_enquiries_never_change_contacts",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797302243902,
+      "tag": "0013_harden_listing_photos_staff_rentals",
+      "breakpoints": true
     }
   ]
 }

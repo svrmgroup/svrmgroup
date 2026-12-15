@@ -17,7 +17,7 @@ const Photos = ({ paths }: { paths: string[] }) => {
   const [urls, setUrls] = useState<string[]>([]);
   useEffect(() => {
     if (!paths.length) return;
-    supabase.storage.from("partner-photos").createSignedUrls(paths, 3600).then(({ data }) =>
+    supabase.storage.from("partner-photos").createSignedUrls(paths, 120).then(({ data }) =>
       setUrls((data || []).map((d) => d.signedUrl).filter(Boolean) as string[]));
   }, [paths]);
   if (!paths.length) return <p className="text-xs text-muted-foreground">No photos</p>;
