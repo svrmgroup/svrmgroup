@@ -10,6 +10,10 @@ import gls from "@/assets/vehicles/gls.jpg";
 import bmw7 from "@/assets/vehicles/bmw7-refreshed-4k.jpg.asset.json";
 import urus from "@/assets/vehicles/urus.jpg";
 import sclass from "@/assets/vehicles/sclass-svrm.jpg";
+import mbsSide from "@/assets/vehicles/maybachs-svrm-side.jpg.asset.json";
+import mbsCabin from "@/assets/vehicles/maybachs-svrm-front-cabin.jpg.asset.json";
+import mbsRear from "@/assets/vehicles/maybachs-svrm-rear-seats.jpg.asset.json";
+import mbsLounge from "@/assets/vehicles/maybachs-svrm-lounge.jpg.asset.json";
 import maybach from "@/assets/vehicles/maybach-refreshed-4k.jpg.asset.json";
 import vclass from "@/assets/vehicles/vclass.jpg";
 import staria from "@/assets/vehicles/staria.jpg";
@@ -69,7 +73,15 @@ export interface Vehicle {
 export const vehicles: Vehicle[] = [
   // Signature — flagship first
   { slug: "rolls-royce-phantom", name: "Rolls-Royce Phantom", tagline: PHANTOM_DESCRIPTION, fromZAR: 40000, image: phantom.url, tier: "Signature", selfDrive: false, gallery: [{ src: phantom.url, fullSrc: phantom.url, alt: "Current exterior photo" }, { src: phantomExtra.url, fullSrc: phantomExtra.url, alt: "Cream leather cabin with coach doors open" }] },
-  { slug: "mercedes-maybach-s-class", name: "Mercedes-Maybach S-Class", tagline: "Quiet luxury, generous rear-seat comfort and time to unwind — arrive refreshed with your private chauffeur.", fromZAR: 22000, image: maybach.url, tier: "Signature", selfDrive: false },
+  { slug: "mercedes-maybach-s-class", name: "Mercedes-Maybach S-Class", tagline: "Quiet luxury, generous rear-seat comfort and time to unwind — arrive refreshed with your private chauffeur.", fromZAR: 22000, image: mbsSide.url, tier: "Signature", selfDrive: false,
+    gallery: [
+      { src: mbsSide.url, fullSrc: mbsSide.url, alt: "Two-tone Mercedes-Maybach S-Class on the Cape Town coast at sunset" },
+      { src: mbsRear.url, fullSrc: mbsRear.url, alt: "Maybach rear seats in quilted cream leather with Maybach cushions" },
+      { src: mbsLounge.url, fullSrc: mbsLounge.url, alt: "Maybach S-Class rear cabin at the SVRM GROUP lounge" },
+      { src: mbsCabin.url, fullSrc: mbsCabin.url, alt: "Maybach S-Class front cabin in cream and brown leather" },
+      { src: maybach.url, fullSrc: maybach.url, alt: "Mercedes-Maybach S-Class" },
+    ],
+  },
   { slug: "maybach-v-class", name: "Maybach V-Class", tagline: "Your private lounge across Cape Town — unwind in reclining massage seats, enjoy onboard TV and travel in quilted-leather comfort with your own chauffeur.", fromZAR: 20000, image: maybachVExterior.url, tier: "Signature", selfDrive: false,
     gallery: [
       { src: maybachVExterior.url, fullSrc: maybachVExterior4k.url, alt: "Two-tone exterior with SVRM number plate" },

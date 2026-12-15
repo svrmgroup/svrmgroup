@@ -15,7 +15,7 @@ export const LISTING_ROUTES: { path: string; title: string; description: string;
   "description": "Mercedes-Maybach S-Class with a private chauffeur in Cape Town. Up to 3 passengers. From R22,000 / day. Check availability on WhatsApp.",
   "heading": "Mercedes-Maybach S-Class — With private chauffeur, Cape Town",
   "summary": "Step into the Mercedes-Maybach S-Class and leave the world outside. Sink into generous rear-seat comfort, settle into the quiet of the cabin and let Cape Town unfold beyond your window. With your private SVRM chauffeur at the wheel, every journey becomes a moment to unwind — arriving refreshed, composed and ready for whatever awaits. Why choose the Mercedes-Maybach S-Class? It is the most restful rear seat in the fleet — quiet, generous and made for arriving composed. Suits: Couples, honeymoons, anniversaries, evenings out and executive travel.",
-  "image": "https://svrm.group/__l5e/assets-v1/c5a395d3-813a-4224-bb18-8650eebdc52e/maybach-refreshed-4k.jpg"
+  "image": "https://svrm.group/__l5e/assets-v1/d8e3c485-036a-4095-be11-98c993ce581e/maybachs-svrm-side.jpg"
  },
  {
   "path": "/chauffeur/maybach-v-class",
