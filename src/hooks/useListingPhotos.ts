@@ -10,12 +10,15 @@ export interface ListingPhotoRow {
   caption: string | null; alt_text: string | null; sort_order: number; is_cover: boolean;
 }
 
-/** Signed view URLs for admin-managed photos (the bucket is private but publicly readable). */
+/** Session-local object URLs: storage re-checks listing publication on every download. */
 export async function signPhotoPaths(paths: string[]): Promise<Record<string, string>> {
   if (!paths.length) return {};
-  const { data } = await supabase.storage.from(LISTING_PHOTO_BUCKET).createSignedUrls(paths, 60 * 60 * 24);
+  const entries = await Promise.all(paths.map(async (path): Promise<[string, string] | null> => {
+    const { data, error } = await supabase.storage.from(LISTING_PHOTO_BUCKET).download(path);
+    return data && !error ? [path, URL.createObjectURL(data)] : null;
+  }));
   const out: Record<string, string> = {};
-  for (const d of data ?? []) if (d.path && d.signedUrl) out[d.path] = d.signedUrl;
+  for (const entry of entries) if (entry) out[entry[0]] = entry[1];
   return out;
 }
 

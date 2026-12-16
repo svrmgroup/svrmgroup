@@ -99,6 +99,20 @@
       "when": 1797302243902,
       "tag": "0013_harden_listing_photos_staff_rentals",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797389635967,
+      "tag": "0014_require_published_listing_photos",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797389764714,
+      "tag": "0015_preserve_builtin_listing_photo_access",
+      "breakpoints": true
     }
   ]
 }

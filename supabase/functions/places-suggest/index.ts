@@ -25,22 +25,6 @@ const limited = (ip: string) => {
   return ++e.n > 40;
 };
 
-// Place details are only looked up for IDs this function itself suggested: each suggestion
-// carries a short-lived signature that the details request must return unchanged.
-const enc = new TextEncoder();
-let hmacKey: Promise<CryptoKey> | null = null;
-const getKey = () => hmacKey ??= crypto.subtle.importKey("raw", enc.encode("places-sig:" + (Deno.env.get("LOVABLE_API_KEY") ?? "")), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-const sign = async (id: string, exp: number) => {
-  const b = new Uint8Array(await crypto.subtle.sign("HMAC", await getKey(), enc.encode(`${id}.${exp}`)));
-  return `${exp}.${btoa(String.fromCharCode(...b)).replace(/[+/=]/g, (c) => (c === "+" ? "-" : c === "/" ? "_" : ""))}`;
-};
-const verify = async (id: string, sig: unknown) => {
-  if (typeof sig !== "string") return false;
-  const exp = Number(sig.split(".")[0]);
-  if (!Number.isFinite(exp) || exp < Date.now() || exp > Date.now() + 20 * 60_000) return false;
-  return (await sign(id, exp)) === sig;
-};
-
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "method" }, 405);
@@ -55,25 +39,20 @@ Deno.serve(async (req) => {
   if (!LOVABLE_API_KEY || !MAPS) return json({ error: "Address suggestions are not configured" }, 500);
   try {
     const body = await req.json();
+    // Autocomplete already returns the display address. Do not expose a second,
+    // separately paid Place Details action to anonymous callers.
+    if (body.action === "details") return json({ error: "unsupported action" }, 400);
     const token = typeof body.sessionToken === "string" && /^[\w-]{8,64}$/.test(body.sessionToken) ? body.sessionToken : undefined;
-    const headers = (mask: string) => ({
-      Authorization: `Bearer ${LOVABLE_API_KEY}`, "X-Connection-Api-Key": MAPS,
-      "Content-Type": "application/json", "X-Goog-FieldMask": mask,
+    const input = String(body.input ?? "").trim().slice(0, 150);
+    if (input.length < 3) return json({ suggestions: [] });
+    const res = await fetch(`${GATEWAY}/places/v1/places:autocomplete`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${LOVABLE_API_KEY}`, "X-Connection-Api-Key": MAPS,
+        "Content-Type": "application/json", "X-Goog-FieldMask": "suggestions.placePrediction.placeId,suggestions.placePrediction.text.text",
+      },
+      body: JSON.stringify({ input, sessionToken: token, includedRegionCodes: ["za"] }),
     });
-    let res: Response;
-    if (body.action === "details") {
-      const id = String(body.placeId ?? "");
-      if (!/^[\w-]{10,300}$/.test(id)) return json({ error: "bad placeId" }, 400);
-      if (!(await verify(id, body.sig))) return json({ error: "unknown place" }, 403);
-      res = await fetch(`${GATEWAY}/places/v1/places/${id}${token ? `?sessionToken=${token}` : ""}`, { headers: headers("displayName,formattedAddress") });
-    } else {
-      const input = String(body.input ?? "").trim().slice(0, 150);
-      if (input.length < 3) return json({ suggestions: [] });
-      res = await fetch(`${GATEWAY}/places/v1/places:autocomplete`, {
-        method: "POST", headers: headers("suggestions.placePrediction.placeId,suggestions.placePrediction.text.text"),
-        body: JSON.stringify({ input, sessionToken: token, includedRegionCodes: ["za"] }),
-      });
-    }
     const text = await res.text();
     if (!res.ok) {
       console.error(`Maps gateway [${res.status}]: ${text}`);
@@ -81,16 +60,11 @@ Deno.serve(async (req) => {
       return json({ suggestions: [], unavailable: true });
     }
     const d = JSON.parse(text);
-    if (body.action === "details") {
-      const name = d.displayName?.text ?? "", addr = d.formattedAddress ?? "";
-      return json({ label: name && !addr.startsWith(name) ? `${name}, ${addr}` : addr || name });
-    }
-    const exp = Date.now() + 15 * 60_000;
     const picks = (d.suggestions ?? []).filter((s: any) => s.placePrediction).slice(0, 5);
     return json({
-      suggestions: await Promise.all(picks.map(async (s: any) => ({
-        placeId: s.placePrediction.placeId, text: s.placePrediction.text.text, sig: await sign(s.placePrediction.placeId, exp),
-      }))),
+      suggestions: picks.map((s: any) => ({
+        placeId: s.placePrediction.placeId, text: s.placePrediction.text.text,
+      })),
     });
   } catch (e) {
     console.error(e);

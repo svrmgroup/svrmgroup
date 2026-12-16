@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Search, Mail, Phone, Globe, MapPin, Copy, Download, Trash2, Loader2 } from "lucide-react";
+import { csvRow } from "@/lib/csvCell";
 
 type LeadStatus = "new" | "contacted" | "responded" | "signed" | "dead";
 
@@ -129,7 +130,7 @@ const AdminLeads = () => {
       l.website || "", (l.emails || []).join("; "), l.rating || "",
       l.status, (l.notes || "").replace(/\n/g, " "),
     ]);
-    const csv = [headers, ...rows].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const csv = [headers, ...rows].map(csvRow).join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

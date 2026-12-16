@@ -1,3 +1,9 @@
+# Selected security findings
+- [x] Neutralise formula-leading values in the B2B lead spreadsheet export.
+- [x] Remove the anonymous paid address-details lookup while retaining public suggestions and manual entry.
+- [x] Require current listing publication for photo rows and every file download; remove long-lived signed links.
+- [x] Verify only the five selected findings and mark those findings resolved.
+
 # Listing detail website enquiries
 - [x] Add website submission alongside WhatsApp in the shared listing detail form.
 - [x] Verify selection mapping, desktop submission and saved enquiry delivery; check mobile rental form and stay/tour package options.
