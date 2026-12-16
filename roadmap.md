@@ -1,3 +1,7 @@
+# Listing detail website enquiries
+- [x] Add website submission alongside WhatsApp in the shared listing detail form.
+- [x] Verify selection mapping, desktop submission and saved enquiry delivery; check mobile rental form and stay/tour package options.
+
 # Property pools, rates and complete tour packages
 - [ ] Verify pool availability and private/shared status for every published stay; Atlantic Villa is private, and unknowns must say so.
 - [ ] Research current public nightly rates for every hotel room, apartment and villa; retain sourced indicative rates and mark unavailable rates for enquiry.

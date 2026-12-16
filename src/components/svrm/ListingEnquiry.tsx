@@ -14,6 +14,19 @@ import {
   type EnquiryErrors, type EnquiryInput, type EnquiryListing,
 } from "@/lib/listingEnquiry";
 import { trackListingHandoff } from "@/lib/listingAnalytics";
+import { z } from "zod";
+import { supabase } from "@/integrations/supabase/client";
+import { emailOrNull, optionalEmail, requiredPhone } from "@/lib/contactValidation";
+import { newReference, trackingFields } from "@/lib/enquiryTracking";
+import { reportConversion } from "@/lib/adsConsent";
+import { listingWebsiteFields } from "@/lib/listingEnquiry";
+import PhoneField from "./PhoneField";
+
+const contactSchema = z.object({
+  name: z.string().trim().min(1, "Please add your name.").max(100),
+  phone: requiredPhone,
+  email: optionalEmail,
+});
 
 interface Props { listing: EnquiryListing; category: string; vehicleOptions?: string[] }
 
@@ -25,14 +38,19 @@ const Field = ({ id, label, error, children }: { id: string; label: string; erro
   </div>
 );
 
-/** Date-and-party form that opens a WhatsApp draft about this exact listing. Never confirms a booking. */
+/** Shared selections for website submission or a WhatsApp draft. Never confirms a booking. */
 function EnquiryFormBody({ listing, category, vehicleOptions, idPrefix }: Props & { idPrefix: string }) {
   const f = enquiryFields(listing.kind);
   const [input, setInput] = useState<EnquiryInput>({ guests: 2, direction: "arrival", occasion: listing.detail });
   const [errors, setErrors] = useState<EnquiryErrors>({});
   const [failed, setFailed] = useState(false);
+  const [websiteOpen, setWebsiteOpen] = useState(false);
+  const [contact, setContact] = useState({ name: "", phone: "", email: "" });
+  const [contactErrors, setContactErrors] = useState<Partial<Record<keyof typeof contact, string>>>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [reference, setReference] = useState<string | null>(null);
   // A second listing must never inherit the first one's selections.
-  useEffect(() => { setInput({ guests: 2, direction: "arrival", occasion: listing.detail }); setErrors({}); setFailed(false); }, [listing.id, listing.detail]);
+  useEffect(() => { setInput({ guests: 2, direction: "arrival", occasion: listing.detail }); setErrors({}); setFailed(false); setWebsiteOpen(false); setContact({ name: "", phone: "", email: "" }); setContactErrors({}); setReference(null); }, [listing.id, listing.detail]);
   const today = todayIso();
   const check = useMemo(() => validateEnquiry(listing.kind, input, today, listing.maxPassengers), [listing.kind, listing.maxPassengers, input, today]);
   const message = buildEnquiryMessage(listing, input);
@@ -56,6 +74,42 @@ function EnquiryFormBody({ listing, category, vehicleOptions, idPrefix }: Props 
   const startLabel = listing.kind === "stay" ? "Check-in" : listing.kind === "airport" ? "Date" : f.range ? "Start date" : listing.kind === "tour" ? "Tour date" : "Preferred date";
   const endLabel = listing.kind === "stay" ? "Check-out" : "End date";
   const guestLabel = listing.kind === "stay" ? "Adults" : listing.kind === "security" ? "Party size" : f.luggage ? "Passengers" : "Guests";
+
+  const onWebsiteSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submitting || reference) return;
+    const parsed = contactSchema.safeParse(contact);
+    const errs: typeof contactErrors = {};
+    if (!parsed.success) for (const issue of parsed.error.issues) errs[issue.path[0] as keyof typeof contact] = issue.message;
+    setErrors(check.errors);
+    setContactErrors(errs);
+    if (!parsed.success || Object.keys(check.errors).length) return;
+    setSubmitting(true);
+    try {
+      const fields = listingWebsiteFields(listing, input);
+      const ref = newReference();
+      const tracking = await trackingFields(fields.source_page);
+      const { error } = await supabase.from("enquiries").insert({
+        ...tracking, ...fields, reference: ref,
+        name: parsed.data.name, phone: parsed.data.phone, email: emailOrNull(parsed.data.email),
+      });
+      if (error) throw error;
+      setReference(ref);
+      toast.success("Enquiry received.");
+      void reportConversion("enquiry");
+    } catch {
+      toast.error("Couldn't send. Please try again or use WhatsApp.");
+    } finally { setSubmitting(false); }
+  };
+
+  if (reference) return (
+    <div className="space-y-3" role="status">
+      <p className="font-serif text-2xl">Your enquiry is with us.</p>
+      <p className="text-sm text-muted-foreground">Thank you for enquiring about {listing.name}. Our team will contact you to confirm availability and your quote.</p>
+      <p className="text-xs text-gold">Your reference: <span className="notranslate" translate="no">{reference}</span></p>
+      <p className="text-xs text-muted-foreground">This is an enquiry, not a confirmed booking.</p>
+    </div>
+  );
 
   return (
     <div className="space-y-4">
@@ -142,6 +196,25 @@ function EnquiryFormBody({ listing, category, vehicleOptions, idPrefix }: Props 
         <Field id={id("req")} label={listing.kind === "security" ? "General service requested (optional)" : "Requests (optional)"}>
           <Textarea id={id("req")} maxLength={300} rows={2} value={input.requests ?? ""} onChange={set("requests")} placeholder={listing.kind === "security" ? "e.g. secure airport transfer — share sensitive details privately" : ""} />
         </Field>
+      )}
+      <Button type="button" className="w-full" onClick={() => setWebsiteOpen(true)} aria-expanded={websiteOpen} aria-controls={id("website")}>
+        Send enquiry through website
+      </Button>
+      {websiteOpen && (
+        <form id={id("website")} onSubmit={onWebsiteSubmit} className="space-y-3 border border-border/50 p-4">
+          <p className="text-xs text-muted-foreground">Send the details above directly to SVRM. WhatsApp is not needed.</p>
+          <Field id={id("name")} label="Name" error={contactErrors.name}>
+            <Input id={id("name")} autoComplete="name" maxLength={100} value={contact.name} onChange={(e) => setContact((p) => ({ ...p, name: e.target.value }))} />
+          </Field>
+          <Field id={id("phone")} label="Phone / WhatsApp (required)" error={contactErrors.phone}>
+            <PhoneField id={id("phone")} value={contact.phone} onChange={(phone) => setContact((p) => ({ ...p, phone }))} className="h-10 border border-input bg-background px-3 text-sm" />
+          </Field>
+          <Field id={id("email")} label="Email (optional)" error={contactErrors.email}>
+            <Input id={id("email")} type="email" autoComplete="email" maxLength={255} value={contact.email} onChange={(e) => setContact((p) => ({ ...p, email: e.target.value }))} />
+          </Field>
+          <Button type="submit" disabled={submitting} className="w-full">{submitting ? "Sending…" : "Send enquiry"}</Button>
+          <p className="text-[11px] text-muted-foreground">Your details are used only to respond to this enquiry. This does not confirm a booking.</p>
+        </form>
       )}
       <a
         href={enquiryWhatsAppUrl(message)}

@@ -1,9 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { buildEnquiryMessage, enquiryWhatsAppUrl, formatEnquiryDate, validateEnquiry } from "./listingEnquiry";
+import { buildEnquiryMessage, enquiryWhatsAppUrl, formatEnquiryDate, listingWebsiteFields, validateEnquiry } from "./listingEnquiry";
 
 const vClass = { id: "vehicle:maybach-v-class", name: "Maybach V-Class", kind: "chauffeur" as const, url: "https://svrm.group/chauffeur/maybach-v-class" };
 
 describe("listing enquiries", () => {
+  it("keeps website and WhatsApp selections identical with structured chauffeur dates", () => {
+    const input = { startDate: "2026-12-20", endDate: "2026-12-23", guests: 4, pickup: "Camps Bay", luggage: "3 suitcases" };
+    const fields = listingWebsiteFields(vClass, input);
+    expect(fields.message).toBe(buildEnquiryMessage(vClass, input));
+    expect(fields).toMatchObject({ subject: "Chauffeur enquiry — Maybach V-Class", source_page: "/chauffeur/maybach-v-class", service: "chauffeur", booking_date: "2026-12-20", party_size: 4, chauffeur_days: 4 });
+  });
+  it.each(["stays", "rentals", "tours"])("classifies website %s enquiries from their actual detail page", (section) => {
+    const kind = section === "stays" ? "stay" : section === "rentals" ? "self-drive" : "tour";
+    expect(listingWebsiteFields({ ...vClass, kind, url: `https://svrm.group/${section}/example` }, { flexible: true, guests: 2 })).toMatchObject({ service: section, booking_date: null, party_size: 2, chauffeur_days: null });
+  });
   it.each([5, 6])("rejects %i passengers in a four-passenger listing", (guests) => {
     expect(validateEnquiry("chauffeur", { flexible: true, guests }, "2026-12-04", 4).errors.guests).toBeDefined();
   });

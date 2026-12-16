@@ -1,6 +1,7 @@
 // Item-aware WhatsApp enquiries: field rules, date checks and message text per listing type.
 // Pure functions so the rules can be tested without the browser.
 import { WHATSAPP_NUMBER } from "@/lib/whatsapp";
+import { inclusiveDays, serviceFromPath } from "@/lib/enquiryTracking";
 
 export type EnquiryKind = "chauffeur" | "self-drive" | "stay" | "tour" | "airport" | "charter" | "occasion" | "security";
 
@@ -229,4 +230,20 @@ export function buildEnquiryMessage(listing: EnquiryListing, input: EnquiryInput
 
 export function enquiryWhatsAppUrl(message: string): string {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
+/** Both handoffs describe the same item and selections; website enquiries retain structured booking fields. */
+export function listingWebsiteFields(listing: EnquiryListing, input: EnquiryInput) {
+  const path = new URL(listing.url).pathname;
+  return {
+    subject: `${listing.kind === "self-drive" ? "Self-drive" : listing.kind === "chauffeur" ? "Chauffeur" : listing.kind === "stay" ? "Stay" : "Service"} enquiry — ${listing.name}`,
+    message: buildEnquiryMessage(listing, input),
+    source_page: path,
+    service: serviceFromPath(path),
+    booking_date: input.startDate || null,
+    party_size: input.guests ?? null,
+    chauffeur_days: listing.kind === "chauffeur" && input.startDate
+      ? inclusiveDays(new Date(`${input.startDate}T12:00:00`), new Date(`${input.endDate || input.startDate}T12:00:00`))
+      : null,
+  };
 }
