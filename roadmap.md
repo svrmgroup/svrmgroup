@@ -1,3 +1,8 @@
+# Mercedes-Benz S-Class refresh
+- [x] Replace the old S-Class imagery with seven supplied, consistently finished photos and SVRM GROUP plates; lead with the front view.
+- [x] Set the standard S-Class chauffeur rate to R15,000/day and keep the Maybach S-Class unchanged.
+- [x] Verify desktop/mobile gallery, responsive images, search previews and rate; regenerate listing routes.
+
 # Selected security findings
 - [x] Neutralise formula-leading values in the B2B lead spreadsheet export.
 - [x] Remove the anonymous paid address-details lookup while retaining public suggestions and manual entry.

@@ -13,7 +13,7 @@ import adventureImg from "@/assets/svc-tours-adventure.jpg";
 import shoppingImg from "@/assets/svc-lifestyle-shopping.jpg";
 import estateImg from "@/assets/svc-stays-estate.jpg";
 import maybachImg from "@/assets/vehicles/maybach.jpg";
-import sclassImg from "@/assets/svc-travel-sclass.jpg";
+import sclassImg from "@/assets/vehicles/sclass-svrm-rear-seats.jpg.asset.json";
 import airportImg from "@/assets/svc-transport-airport.jpg";
 import securityImg from "@/assets/svc-custom.jpg";
 import romanticImg from "@/assets/tours/romantic.jpg";
@@ -646,7 +646,7 @@ export const posts: BlogPost[] = [
       "Vehicle classes, day rates versus hourly hire, and what separates a chauffeur from a driver.",
     category: "Travel",
     date: "August 2026",
-    image: sclassImg,
+    image: sclassImg.url,
     readTime: "6 min read",
     intro:
       "Chauffeur service in Cape Town covers everything from an airport sedan to a full-week executive detail. The vocabulary is not always clear, so here is how we structure it — and what to ask for.",
@@ -931,7 +931,7 @@ export const posts: BlogPost[] = [
       "Bridal cars, guest shuttles and the Winelands timings that ruin schedules if nobody checks them.",
     category: "Travel",
     date: "August 2026",
-    image: sclassImg,
+    image: sclassImg.url,
     readTime: "5 min read",
     intro:
       "Wedding transport is the part of the day everyone forgets until three weeks out. It is also the part most likely to make the ceremony late. A short guide.",

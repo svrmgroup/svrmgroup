@@ -756,9 +756,6 @@ import variant250_1 from "@/assets/responsive/svc-travel-fleet-b78ce7e20fd0-1280
 import original251 from "@/assets/svc-travel-jet.jpg";
 import variant251_0 from "@/assets/responsive/svc-travel-jet-cd19c825b0bf-640.webp.asset.json";
 import variant251_1 from "@/assets/responsive/svc-travel-jet-cd19c825b0bf-1280.webp.asset.json";
-import original252 from "@/assets/svc-travel-sclass.jpg";
-import variant252_0 from "@/assets/responsive/svc-travel-sclass-bfd18f0a5de7-640.webp.asset.json";
-import variant252_1 from "@/assets/responsive/svc-travel-sclass-bfd18f0a5de7-1280.webp.asset.json";
 import original253 from "@/assets/svrm-logo-circle.png.asset.json";
 import variant253_0 from "@/assets/responsive/svrm-logo-circle-c80f046c7f48-640.webp.asset.json";
 import variant253_1 from "@/assets/responsive/svrm-logo-circle-c80f046c7f48-1280.webp.asset.json";
@@ -936,12 +933,6 @@ import variant310_1 from "@/assets/responsive/rrsport-refreshed-4k-d793612dc42d-
 import original311 from "@/assets/vehicles/rrsport.jpg";
 import variant311_0 from "@/assets/responsive/rrsport-b1a85a993392-640.webp.asset.json";
 import variant311_1 from "@/assets/responsive/rrsport-b1a85a993392-1280.webp.asset.json";
-import original312 from "@/assets/vehicles/sclass-svrm.jpg";
-import variant312_0 from "@/assets/responsive/sclass-svrm-cc9a3242129a-640.webp.asset.json";
-import variant312_1 from "@/assets/responsive/sclass-svrm-cc9a3242129a-1280.webp.asset.json";
-import original313 from "@/assets/vehicles/sclass.jpg";
-import variant313_0 from "@/assets/responsive/sclass-f168e6154bac-640.webp.asset.json";
-import variant313_1 from "@/assets/responsive/sclass-f168e6154bac-1280.webp.asset.json";
 import original314 from "@/assets/vehicles/sprinter-gallery-4k.jpg.asset.json";
 import variant314_0 from "@/assets/responsive/sprinter-gallery-4k-0b58e631008d-640.webp.asset.json";
 import variant314_1 from "@/assets/responsive/sprinter-gallery-4k-0b58e631008d-1280.webp.asset.json";
@@ -969,6 +960,27 @@ import variant321_1 from "@/assets/responsive/sailing-5e726ec02776-1280.webp.ass
 import original322 from "@/assets/yachts/superyacht.jpg";
 import variant322_0 from "@/assets/responsive/superyacht-770885395663-640.webp.asset.json";
 import variant322_1 from "@/assets/responsive/superyacht-770885395663-1280.webp.asset.json";
+import original323 from "@/assets/vehicles/sclass-svrm-front.jpg.asset.json";
+import variant323_0 from "@/assets/responsive/sclass-svrm-front-640.webp.asset.json";
+import variant323_1 from "@/assets/responsive/sclass-svrm-front-1280.webp.asset.json";
+import original324 from "@/assets/vehicles/sclass-svrm-front-quarter.jpg.asset.json";
+import variant324_0 from "@/assets/responsive/sclass-svrm-front-quarter-640.webp.asset.json";
+import variant324_1 from "@/assets/responsive/sclass-svrm-front-quarter-1280.webp.asset.json";
+import original325 from "@/assets/vehicles/sclass-svrm-side.jpg.asset.json";
+import variant325_0 from "@/assets/responsive/sclass-svrm-side-640.webp.asset.json";
+import variant325_1 from "@/assets/responsive/sclass-svrm-side-1280.webp.asset.json";
+import original326 from "@/assets/vehicles/sclass-svrm-rear.jpg.asset.json";
+import variant326_0 from "@/assets/responsive/sclass-svrm-rear-640.webp.asset.json";
+import variant326_1 from "@/assets/responsive/sclass-svrm-rear-1280.webp.asset.json";
+import original327 from "@/assets/vehicles/sclass-svrm-rear-seats.jpg.asset.json";
+import variant327_0 from "@/assets/responsive/sclass-svrm-rear-seats-640.webp.asset.json";
+import variant327_1 from "@/assets/responsive/sclass-svrm-rear-seats-1280.webp.asset.json";
+import original328 from "@/assets/vehicles/sclass-svrm-seat-detail.jpg.asset.json";
+import variant328_0 from "@/assets/responsive/sclass-svrm-seat-detail-640.webp.asset.json";
+import variant328_1 from "@/assets/responsive/sclass-svrm-seat-detail-1280.webp.asset.json";
+import original329 from "@/assets/vehicles/sclass-svrm-dashboard.jpg.asset.json";
+import variant329_0 from "@/assets/responsive/sclass-svrm-dashboard-640.webp.asset.json";
+import variant329_1 from "@/assets/responsive/sclass-svrm-dashboard-1280.webp.asset.json";
 export const imageRenditions: Record<string, ImageRendition[]> = {
   [original0]: [{ src: variant0_0.url, width: 640 }, { src: variant0_1.url, width: 1280 }],
   [original1]: [{ src: variant1_0.url, width: 640 }, { src: variant1_1.url, width: 1280 }],
@@ -1222,7 +1234,6 @@ export const imageRenditions: Record<string, ImageRendition[]> = {
   [original249]: [{ src: variant249_0.url, width: 640 }, { src: variant249_1.url, width: 1280 }],
   [original250]: [{ src: variant250_0.url, width: 640 }, { src: variant250_1.url, width: 1280 }],
   [original251]: [{ src: variant251_0.url, width: 640 }, { src: variant251_1.url, width: 1280 }],
-  [original252]: [{ src: variant252_0.url, width: 640 }, { src: variant252_1.url, width: 1280 }],
   [original253.url]: [{ src: variant253_0.url, width: 640 }, { src: variant253_1.url, width: 1024 }],
   [original254.url]: [{ src: variant254_0.url, width: 640 }, { src: variant254_1.url, width: 800 }],
   [original255]: [{ src: variant255_0.url, width: 640 }, { src: variant255_1.url, width: 1024 }],
@@ -1282,8 +1293,6 @@ export const imageRenditions: Record<string, ImageRendition[]> = {
   [original309]: [{ src: variant309_0.url, width: 640 }, { src: variant309_1.url, width: 1024 }],
   [original310.url]: [{ src: variant310_0.url, width: 640 }, { src: variant310_1.url, width: 1280 }],
   [original311]: [{ src: variant311_0.url, width: 640 }, { src: variant311_1.url, width: 1024 }],
-  [original312]: [{ src: variant312_0.url, width: 640 }, { src: variant312_1.url, width: 1264 }],
-  [original313]: [{ src: variant313_0.url, width: 640 }, { src: variant313_1.url, width: 1024 }],
   [original314.url]: [{ src: variant314_0.url, width: 640 }, { src: variant314_1.url, width: 1280 }],
   [original315.url]: [{ src: variant315_0.url, width: 640 }, { src: variant315_1.url, width: 1024 }],
   [original316]: [{ src: variant316_0.url, width: 640 }, { src: variant316_1.url, width: 1024 }],
@@ -1293,4 +1302,11 @@ export const imageRenditions: Record<string, ImageRendition[]> = {
   [original320]: [{ src: variant320_0.url, width: 640 }, { src: variant320_1.url, width: 1024 }],
   [original321]: [{ src: variant321_0.url, width: 640 }, { src: variant321_1.url, width: 1024 }],
   [original322]: [{ src: variant322_0.url, width: 640 }, { src: variant322_1.url, width: 1024 }],
+  [original323.url]: [{ src: variant323_0.url, width: 640 }, { src: variant323_1.url, width: 1280 }],
+  [original324.url]: [{ src: variant324_0.url, width: 640 }, { src: variant324_1.url, width: 1280 }],
+  [original325.url]: [{ src: variant325_0.url, width: 640 }, { src: variant325_1.url, width: 1280 }],
+  [original326.url]: [{ src: variant326_0.url, width: 640 }, { src: variant326_1.url, width: 1280 }],
+  [original327.url]: [{ src: variant327_0.url, width: 640 }, { src: variant327_1.url, width: 1280 }],
+  [original328.url]: [{ src: variant328_0.url, width: 640 }, { src: variant328_1.url, width: 1280 }],
+  [original329.url]: [{ src: variant329_0.url, width: 640 }, { src: variant329_1.url, width: 1280 }],
 };

@@ -7,6 +7,7 @@ import phantomCabin from "../assets/vehicles/phantom-gallery-4k.jpg.asset.json";
 import autobiography from "../assets/vehicles/autobiography-svrm-front.jpg.asset.json";
 import sport from "../assets/vehicles/rrsport-svrm-front-clean.jpg.asset.json";
 import maybach from "../assets/vehicles/maybach-refreshed-4k.jpg.asset.json";
+import sclass from "../assets/vehicles/sclass-svrm-front.jpg.asset.json";
 import bmw7 from "../assets/vehicles/bmw7-refreshed-4k.jpg.asset.json";
 import bmw5 from "../assets/vehicles/bmw5-refreshed-4k.jpg.asset.json";
 
@@ -21,6 +22,7 @@ export const fleetSearchImages = [
   { name: "Range Rover Autobiography", src: autobiography.url, selfDrive: true },
   { name: "Range Rover Sport", src: sport.url, selfDrive: true },
   { name: "Mercedes-Maybach S-Class", src: maybach.url, selfDrive: false },
+  { name: "Mercedes-Benz S-Class", src: sclass.url, selfDrive: false },
   { name: "BMW 7 Series", src: bmw7.url, selfDrive: true },
   { name: "BMW 5 Series", src: bmw5.url, selfDrive: true },
 ];

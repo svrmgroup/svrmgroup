@@ -12,6 +12,18 @@ describe("chauffeur fleet search data", () => {
       .toContain("mercedes-maybach-s-class");
   });
 
+  it("sets the standard S-Class chauffeur rate to R15,000", () => {
+    expect(vehicles.find(vehicle => vehicle.slug === "mercedes-s-class")?.fromZAR).toBe(15000);
+  });
+
+  it("leads the seven-photo S-Class gallery with its new front view", () => {
+    const vehicle = vehicles.find(item => item.slug === "mercedes-s-class");
+    expect(vehicle?.gallery).toHaveLength(7);
+    expect(vehicle?.image).toBe(vehicle?.gallery?.[0]?.src);
+    expect(vehicle?.gallery?.[0]?.src).toContain("sclass-svrm-front.jpg");
+    expect(vehicle?.gallery?.[0]?.alt).toContain("Front");
+  });
+
   it("includes each offered vehicle with its own official enquiry link", () => {
     const offers = vehicleServiceOffers(vehicles);
     expect(offers).toHaveLength(vehicles.length);

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import SmartImage from "@/components/svrm/SmartImage";
-import travel from "@/assets/svc-travel-sclass.jpg";
+import travel from "@/assets/vehicles/sclass-svrm-side.jpg.asset.json";
 import lifestyle from "@/assets/svc-exp-yacht.jpg";
 import stays from "@/assets/svc-stays-villa.jpg";
 import tours from "@/assets/svc-exp-safari.jpg";
@@ -9,7 +9,7 @@ import rentals from "@/assets/vehicles/rangerover.jpg";
 import security from "@/assets/security/close-protection.jpg";
 
 const services = [
-  { img: travel, title: "Chauffeur & Fleet", body: "Chauffeured cars, private jets, helicopters and yachts — orchestrated end to end.", to: "/chauffeur" },
+  { img: travel.url, title: "Chauffeur & Fleet", body: "Chauffeured cars, private jets, helicopters and yachts — orchestrated end to end.", to: "/chauffeur" },
   { img: rentals, title: "Car Rentals", body: "Self-drive the fleet — Range Rover, AMG, BMW, Mercedes. Book your dates.", to: "/rentals" },
   { img: stays, title: "Stays & Residences", body: "Curated villas, apartments and hotel rooms across the Cape's best addresses.", to: "/stays" },
   { img: tours, title: "Tours", body: "Safari, cultural, adventure — or build your own bespoke itinerary.", to: "/tours" },

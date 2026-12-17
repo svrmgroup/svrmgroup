@@ -13,7 +13,13 @@ import b7Cabin from "@/assets/vehicles/bmw7-svrm-cabin.jpg.asset.json";
 import b7Rear from "@/assets/vehicles/bmw7-svrm-rear.jpg.asset.json";
 import b7Screen from "@/assets/vehicles/bmw7-svrm-screen.jpg.asset.json";
 import urus from "@/assets/vehicles/urus.jpg";
-import sclass from "@/assets/vehicles/sclass-svrm.jpg";
+import sclassFront from "@/assets/vehicles/sclass-svrm-front.jpg.asset.json";
+import sclassFrontQuarter from "@/assets/vehicles/sclass-svrm-front-quarter.jpg.asset.json";
+import sclassSide from "@/assets/vehicles/sclass-svrm-side.jpg.asset.json";
+import sclassRear from "@/assets/vehicles/sclass-svrm-rear.jpg.asset.json";
+import sclassRearSeats from "@/assets/vehicles/sclass-svrm-rear-seats.jpg.asset.json";
+import sclassSeatDetail from "@/assets/vehicles/sclass-svrm-seat-detail.jpg.asset.json";
+import sclassDashboard from "@/assets/vehicles/sclass-svrm-dashboard.jpg.asset.json";
 import mbsSide from "@/assets/vehicles/maybachs-svrm-side.jpg.asset.json";
 import mbsCabin from "@/assets/vehicles/maybachs-svrm-front-cabin.jpg.asset.json";
 import mbsRear from "@/assets/vehicles/maybachs-svrm-rear-seats.jpg.asset.json";
@@ -28,7 +34,6 @@ import x5Rear from "@/assets/vehicles/bmwx5-svrm-rear-seats.jpg.asset.json";
 import b5Rear from "@/assets/vehicles/bmw5-svrm-rear.jpg.asset.json";
 import b5Side from "@/assets/vehicles/bmw5-svrm-side.jpg.asset.json";
 import b5Cabin from "@/assets/vehicles/bmw5-svrm-front-cabin.jpg.asset.json";
-import sRearCabin from "@/assets/vehicles/sclass-svrm-rear-cabin.jpg.asset.json";
 import rangerover from "@/assets/vehicles/autobiography-svrm-front.jpg.asset.json";
 import rrSide from "@/assets/vehicles/autobiography-svrm-side.jpg.asset.json";
 import rrFrontCabin from "@/assets/vehicles/autobiography-svrm-front-cabin.jpg.asset.json";
@@ -130,10 +135,15 @@ export const vehicles: Vehicle[] = [
   },
 
   // Executive
-  { slug: "mercedes-s-class", name: "Mercedes-Benz S-Class", tagline: "The benchmark sedan, chauffeured.", fromZAR: 18000, image: sclass, tier: "Executive", selfDrive: false,
+  { slug: "mercedes-s-class", name: "Mercedes-Benz S-Class", tagline: "The benchmark sedan, chauffeured.", fromZAR: 15000, image: sclassFront.url, tier: "Executive", selfDrive: false,
     gallery: [
-      { src: sclass, fullSrc: sclass, alt: "Mercedes-Benz S-Class with SVRM GROUP number plate" },
-      { src: sRearCabin.url, fullSrc: sRearCabin.url, alt: "Rear cabin in cognac quilted leather with reclining seats" },
+      { src: sclassFront.url, fullSrc: sclassFront.url, alt: "Front with SVRM GROUP number plate in Cape Town" },
+      { src: sclassFrontQuarter.url, fullSrc: sclassFrontQuarter.url, alt: "Front three-quarter view with SVRM GROUP number plate" },
+      { src: sclassSide.url, fullSrc: sclassSide.url, alt: "Side profile on the Cape Town coast at golden hour" },
+      { src: sclassRear.url, fullSrc: sclassRear.url, alt: "Rear with SVRM GROUP number plate beneath the Twelve Apostles" },
+      { src: sclassRearSeats.url, fullSrc: sclassRearSeats.url, alt: "Rear cabin in black quilted leather with panoramic roof" },
+      { src: sclassSeatDetail.url, fullSrc: sclassSeatDetail.url, alt: "Quilted leather rear seat with centre armrest and seat controls" },
+      { src: sclassDashboard.url, fullSrc: sclassDashboard.url, alt: "Dashboard and front cabin with an ocean view" },
     ],
   },
   { slug: "bmw-7-series", name: "BMW 7 Series", tagline: "Executive transfer, understated.", fromZAR: 14500, rentalZAR: 3500, image: bmw7.url, tier: "Executive", selfDrive: true,
