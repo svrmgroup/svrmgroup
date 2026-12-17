@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import SmartImage from "@/components/svrm/SmartImage";
-import travel from "@/assets/vehicles/sclass-svrm-side.jpg.asset.json";
+import travel from "@/assets/vehicles/sclass-svrm-side-clean.jpg.asset.json";
 import lifestyle from "@/assets/svc-exp-yacht.jpg";
 import stays from "@/assets/svc-stays-villa.jpg";
 import tours from "@/assets/svc-exp-safari.jpg";

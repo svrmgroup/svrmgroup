@@ -1,3 +1,7 @@
+# S-Class photo cleanup
+- [x] Remove background vehicles and visible occupants from the exterior gallery photos without changing the S-Class, plates or golden-hour finish.
+- [x] Replace affected website assets, verify close-ups and check the desktop/mobile gallery.
+
 # Mercedes-Benz S-Class refresh
 - [x] Replace the old S-Class imagery with seven supplied, consistently finished photos and SVRM GROUP plates; lead with the front view.
 - [x] Set the standard S-Class chauffeur rate to R15,000/day and keep the Maybach S-Class unchanged.

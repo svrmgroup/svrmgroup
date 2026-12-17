@@ -12,7 +12,7 @@ import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { MessageCircle } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import heroVideo from "@/assets/videos/rentals-fleet-camps-bay.mp4.asset.json";
-import rentalsOg from "@/assets/vehicles/sclass-svrm-front.jpg.asset.json";
+import rentalsOg from "@/assets/vehicles/sclass-svrm-front-clean.jpg.asset.json";
 
 type TabKey = "All" | VehicleTier | "Custom";
 

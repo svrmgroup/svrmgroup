@@ -157,7 +157,7 @@ export const LISTING_ROUTES: { path: string; title: string; description: string;
   "description": "Mercedes-Benz S-Class with a private chauffeur in Cape Town. Up to 3 passengers. From R15,000 / day. Check availability on WhatsApp.",
   "heading": "Mercedes-Benz S-Class — With private chauffeur, Cape Town",
   "summary": "The benchmark sedan, chauffeured. Book the Mercedes-Benz S-Class with a private SVRM chauffeur in Cape Town — by the hour, the day or across your stay. Why choose the Mercedes-Benz S-Class? The benchmark sedan, chauffeured. With a private SVRM chauffeur, you get comfort and reliability without the logistics. Suits: Business travel, airport transfers and evenings out.",
-  "image": "https://svrm.group/__l5e/assets-v1/4a9184d5-68ed-4b7d-82ab-7a008567370a/sclass-svrm-front.jpg"
+  "image": "https://svrm.group/__l5e/assets-v1/f725ef80-dddd-41b6-abbc-99bedff11fb1/sclass-svrm-front-clean.jpg"
  },
  {
   "path": "/chauffeur/bmw-7-series",

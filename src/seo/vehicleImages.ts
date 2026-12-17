@@ -7,7 +7,7 @@ import phantomCabin from "../assets/vehicles/phantom-gallery-4k.jpg.asset.json";
 import autobiography from "../assets/vehicles/autobiography-svrm-front.jpg.asset.json";
 import sport from "../assets/vehicles/rrsport-svrm-front-clean.jpg.asset.json";
 import maybach from "../assets/vehicles/maybach-refreshed-4k.jpg.asset.json";
-import sclass from "../assets/vehicles/sclass-svrm-front.jpg.asset.json";
+import sclass from "../assets/vehicles/sclass-svrm-front-clean.jpg.asset.json";
 import bmw7 from "../assets/vehicles/bmw7-refreshed-4k.jpg.asset.json";
 import bmw5 from "../assets/vehicles/bmw5-refreshed-4k.jpg.asset.json";
 

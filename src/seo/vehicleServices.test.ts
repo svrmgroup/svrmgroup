@@ -20,7 +20,7 @@ describe("chauffeur fleet search data", () => {
     const vehicle = vehicles.find(item => item.slug === "mercedes-s-class");
     expect(vehicle?.gallery).toHaveLength(7);
     expect(vehicle?.image).toBe(vehicle?.gallery?.[0]?.src);
-    expect(vehicle?.gallery?.[0]?.src).toContain("sclass-svrm-front.jpg");
+    expect(vehicle?.gallery?.[0]?.src).toContain("sclass-svrm-front-clean.jpg");
     expect(vehicle?.gallery?.[0]?.alt).toContain("Front");
   });
 
